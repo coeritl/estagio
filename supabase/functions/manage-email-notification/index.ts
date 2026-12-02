@@ -118,7 +118,7 @@ Deno.serve(async request => {
       if (contactError) return json(500, { error: "Não foi possível consultar o contato da concedente." });
       const date = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Cuiaba", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
       let preview;
-      try { preview = renewalMessage(agreement, contact, date); }
+      try { preview = renewalMessage(agreement, contact, date, String(input.signature_link || "").trim()); }
       catch (error) { return json(422, { error: error instanceof Error ? error.message : String(error) }); }
       if (input.action === "preview_agreement_renewal") return json(200, { preview });
       if (input.confirmed !== true || !/^[0-9a-f-]{36}$/i.test(String(input.request_id || ""))) return json(400, { error: "Revise e confirme o envio manual." });

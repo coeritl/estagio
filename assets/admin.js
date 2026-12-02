@@ -1404,12 +1404,12 @@ function renderAdminAgreements(error = null) {
     expiry.className = 'agreement-description';
     expiry.textContent = days === null ? 'Data de término não informada.' : days < 0 ? `Vencido há ${-days} dia(s).` : days === 0 ? 'Vence hoje.' : `Vence em ${days} dia(s).`;
     card.append(expiry);
-    const history = emailNotifications.filter(n => n.event_type === 'convenio_renovacao' && n.template_data?.agreementId === item.academic_agreement_id);
+    const history = emailNotifications.filter(n => n.event_type === 'convenio_renovacao' && String(n.template_data?.agreementId) === String(item.academic_agreement_id));
     const last = history.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
     if (last) {
       const notice = document.createElement('p');
       notice.className = 'agreement-description';
-      notice.textContent = `Última proposta: ${new Date(last.created_at).toLocaleString('pt-BR')} · ${last.status} · ${last.recipient_email}`;
+      notice.textContent = `${last.template_data?.kind === 'term' ? 'Último aviso de assinatura' : 'Última proposta'}: ${new Date(last.created_at).toLocaleString('pt-BR')} · ${last.status} · ${last.recipient_email}`;
       card.append(notice);
     }
     if (days !== null && days <= 90) {
@@ -1422,6 +1422,16 @@ function renderAdminAgreements(error = null) {
       button.addEventListener('click', () => openAgreementRenewal(item, button));
       card.append(button);
     }
+    const termButton = document.createElement('button');
+    termButton.type = 'button';
+    termButton.className = 'admin-button ghost';
+    termButton.textContent = 'Avisar sobre termo emitido';
+    termButton.disabled = !contact?.company_email;
+    termButton.addEventListener('click', () => {
+      const link = prompt('Cole o link individual do Autentique destinado ao representante desta empresa:')?.trim();
+      if (link) openAgreementRenewal(item, termButton, link);
+    });
+    card.append(termButton);
     const deleteButton = document.createElement('button');
     deleteButton.type = 'button';
     deleteButton.className = 'admin-button danger-outline';
@@ -1450,11 +1460,18 @@ function renderAdminAgreements(error = null) {
 }
 let renewalPreview = null;
 let renewalRequestId = '';
-async function openAgreementRenewal(item, button) {
+let renewalSignatureLink = '';
+async function openAgreementRenewal(item, button, signatureLink = '') {
   button.disabled = true;
   try {
-    const { data, error } = await supabase.functions.invoke('manage-email-notification', { body: { action: 'preview_agreement_renewal', agreement_id: item.academic_agreement_id } });
-    if (error || !data?.preview) throw new Error(data?.error || 'Não foi possível preparar a proposta. Confira o contato e a data de término do convênio.');
+    const { data, error } = await supabase.functions.invoke('manage-email-notification', { body: { action: 'preview_agreement_renewal', agreement_id: item.academic_agreement_id, signature_link: signatureLink } });
+    if (error || !data?.preview) {
+      const detail = await error?.context?.json?.().catch(() => null);
+      throw new Error(detail?.error || data?.error || 'Não foi possível preparar o e-mail. Confira os dados do convênio.');
+    }
+    if (signatureLink && data.preview.kind !== 'term') throw new Error('O envio do aviso de assinatura ainda não está disponível no servidor.');
+    renewalSignatureLink = signatureLink;
+    $('#agreement-renewal-dialog h2').textContent = signatureLink ? 'Revisar aviso de assinatura' : 'Revisar proposta de renovação';
     renewalPreview = data.preview;
     renewalRequestId = crypto.randomUUID();
     $('#agreement-renewal-recipient').value = data.preview.recipient;
@@ -1473,11 +1490,11 @@ $('#agreement-renewal-form').addEventListener('submit', async event => {
   const button = $('#send-agreement-renewal');
   const message = $('#agreement-renewal-message');
   button.disabled = true;
-  message.textContent = 'Enviando proposta…';
+  message.textContent = 'Enviando e-mail…';
   try {
-    const { data, error } = await supabase.functions.invoke('manage-email-notification', { body: { action: 'send_agreement_renewal', agreement_id: renewalPreview.agreementId, preview: renewalPreview, request_id: renewalRequestId, confirmed: true } });
+    const { data, error } = await supabase.functions.invoke('manage-email-notification', { body: { action: 'send_agreement_renewal', agreement_id: renewalPreview.agreementId, preview: renewalPreview, signature_link: renewalSignatureLink, request_id: renewalRequestId, confirmed: true } });
     if (error || !data?.sent) throw new Error(data?.error || 'Não foi possível confirmar o envio. Consulte a central de notificações antes de tentar novamente.');
-    message.textContent = 'Proposta enviada pelo Gmail. Acompanhe a resposta na caixa de entrada da COERI.';
+    message.textContent = 'E-mail enviado pelo Gmail e registrado na central de notificações.';
     renewalPreview = null;
     await loadRecords();
   } catch (error) { message.textContent = error.message; button.disabled = false; }
