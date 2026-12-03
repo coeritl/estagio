@@ -1,0 +1,379 @@
+<!-- Gerado por scripts/build-homolog.mjs -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Painel de Estágios | COERI</title>
+  <link rel="stylesheet" href="/assets/styles.css?v=20260720-1">
+  <link rel="stylesheet" href="/assets/admin.css?v=20261203-10">
+  <link rel="stylesheet" href="/assets/agreements.css?v=20260723-2">
+<link rel="stylesheet" href="/homolog/visual.css?v=1"></head>
+<body class="homolog-ui admin-body">
+  <main id="admin-root">
+    <section class="login-screen" id="login-screen">
+      <div class="login-card">
+        <a class="admin-brand" href="/homolog/" aria-label="Voltar ao portal de estágios"><img src="/assets/logo-ifms-tres-lagoas.png" alt="IFMS Campus Três Lagoas"></a>
+        <span class="admin-kicker">Área restrita · COERI</span>
+        <h1>Controle de estágios</h1>
+        <p>Acesse com a conta administrativa autorizada.</p>
+        <div class="setup-notice" id="setup-notice" hidden><strong>Conexão pendente</strong><span>Informe os dados do novo projeto Supabase no arquivo de configuração para ativar o painel.</span></div>
+        <form id="login-form" class="admin-form">
+          <label>E-mail institucional<input id="login-email" type="email" autocomplete="username" required placeholder="coeri.tl@ifms.edu.br"></label>
+          <label>Senha<input id="login-password" type="password" autocomplete="current-password" required minlength="6"></label>
+          <button class="admin-button primary" type="submit">Entrar no painel</button>
+          <p class="form-message" id="login-message" role="alert"></p>
+        </form>
+        <a class="back-link" href="/homolog/">← Voltar ao portal público</a>
+        <a class="back-link" href="/homolog/coordenacao.html">Acesso das coordenações →</a>
+      </div>
+    </section>
+
+    <section class="dashboard" id="dashboard" hidden>
+      <header class="admin-header">
+        <div class="admin-header-inner">
+          <a class="admin-brand compact" href="/homolog/"><img src="/assets/logo-ifms-tres-lagoas.png" alt="IFMS Campus Três Lagoas"></a>
+          <div class="admin-header-title"><span>COERI</span><strong>Controle de estágios</strong></div>
+          <div class="admin-account"><span id="admin-email"></span><button class="admin-button ghost" id="logout-button" type="button">Sair</button></div>
+        </div>
+      </header>
+
+      <div class="admin-container">
+        <div class="dashboard-heading"><div><h1>Painel da COERI</h1><p id="today-label"></p></div><div class="heading-actions"><button class="admin-button primary new-internship-action" id="new-internship-button" type="button">+ Novo estágio</button></div></div>
+
+        <div class="admin-workspace">
+        <aside class="admin-sidebar" aria-label="Navegação do painel">
+        <button class="admin-menu-toggle admin-button ghost" id="admin-menu-toggle" type="button" aria-controls="admin-navigation" aria-expanded="false">Mais áreas do painel</button>
+        <nav class="admin-tabs" id="admin-navigation" aria-label="Áreas do painel">
+          <button class="admin-tab active" type="button" data-admin-view="overview" aria-current="page"><span class="admin-tab-icon" data-icon="home" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Visão geral</strong><small>Indicadores e prioridades</small></span></button>
+          <button class="admin-tab" type="button" data-admin-view="inbox"><span class="admin-tab-icon" data-icon="inbox" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Caixa de entrada</strong><small>TCEs e documentos</small></span><span class="admin-tab-count" id="inbox-count">0</span></button>
+          <button class="admin-tab" type="button" data-admin-view="tracking"><span class="admin-tab-icon" data-icon="target" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Estágios ativos</strong><small>Prazos e acompanhamento</small></span></button>
+          <button class="admin-tab" type="button" data-admin-view="automation"><span class="admin-tab-icon" data-icon="send" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Automações</strong><small>E-mails e ocorrências</small></span><span class="admin-tab-count" id="notification-count">0</span></button>
+          <button class="admin-tab" type="button" data-admin-view="records"><span class="admin-tab-icon" data-icon="plus" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Cadastros</strong><small>Dados e orientadores</small></span><span class="admin-tab-count" id="advisor-count">0</span></button>
+          <button class="admin-tab" type="button" data-admin-view="maintenance"><span class="admin-tab-icon" data-icon="settings" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Manutenção</strong><small>Saúde e consumo</small></span></button>
+          <button class="admin-tab" type="button" data-admin-view="agreements"><span class="admin-tab-icon" data-icon="building" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Empresas conveniadas</strong><small>Convênios ativos e inativos</small></span></button>
+        </nav>
+        </aside>
+
+        <div class="admin-workspace-content" id="admin-workspace-content">
+        <div class="dashboard-message" id="dashboard-message" role="alert" hidden></div>
+        <aside class="notification-attention" id="notification-attention" hidden>
+          <div role="status"><strong>E-mails precisam de atenção</strong><p id="notification-attention-summary"></p></div>
+          <button class="admin-button danger-outline" type="button" data-open-view="automation">Ver falhas e pendências</button>
+        </aside>
+
+        <section id="overview-view" class="executive-dashboard">
+          <header class="overview-intro"><h2>Visão geral</h2><span class="overview-updated" id="overview-updated">Atualizado agora</span></header>
+          <div class="overview-grid" aria-label="Indicadores principais">
+            <button class="overview-card attention" type="button" data-open-view="inbox"><span class="metric-icon" data-icon="inbox" aria-hidden="true"></span><span>Caixa de entrada</span><strong id="overview-inbox">0</strong><small>TCEs e documentos para analisar</small><em>Ver solicitações →</em></button>
+            <button class="overview-card danger" type="button" data-open-view="tracking"><span class="metric-icon" data-icon="alert" aria-hidden="true"></span><span>Prazos atingidos</span><strong id="overview-due">0</strong><small>Acompanhamentos que exigem providência</small><em>Revisar prazos →</em></button>
+            <button class="overview-card academic" type="button" data-open-view="tracking"><span class="metric-icon" data-icon="check" aria-hidden="true"></span><span>Finalizados no acadêmico</span><strong id="overview-finalized">0</strong><small>Aguardando conferência ou encerramento</small><em>Conferir registros →</em></button>
+            <button class="overview-card" type="button" data-open-view="tracking"><span class="metric-icon" data-icon="target" aria-hidden="true"></span><span>Estágios ativos</span><strong id="overview-active">0</strong><small>Acompanhamentos em curso</small><em>Abrir acompanhamento →</em></button>
+            <button class="overview-card warning" type="button" data-open-view="tracking"><span class="metric-icon" data-icon="userAlert" aria-hidden="true"></span><span>Cadastros incompletos</span><strong id="overview-incomplete">0</strong><small>Sem CPF, e-mail ou sexo</small><em>Completar cadastros →</em></button>
+            <button class="overview-card warning" type="button" data-open-view="automation"><span class="metric-icon" data-icon="mail" aria-hidden="true"></span><span>E-mails com falha ou pendentes</span><strong id="overview-notification-failures">0</strong><small>Mensagens para verificar ou reenviar</small><em>Ver automações →</em></button>
+          </div>
+
+          <div class="overview-charts">
+            <section class="dashboard-chart status-chart-card"><div class="chart-heading"><div><span class="admin-kicker">Panorama</span><h3>Situação dos acompanhamentos</h3></div><button type="button" data-open-view="tracking">Ver todos</button></div><div class="status-chart-content"><div class="donut-chart" id="overview-status-chart" role="img" aria-label="Distribuição da situação dos estágios"><div><strong id="overview-chart-total">0</strong><span>ativos</span></div></div><div class="chart-legend" id="overview-status-legend"></div></div></section>
+            <section class="dashboard-chart course-chart-card"><div class="chart-heading"><div><span class="admin-kicker">Distribuição</span><h3>Estágios ativos por curso</h3></div></div><div class="horizontal-chart" id="overview-course-chart" aria-label="Quantidade de estágios ativos por curso"></div></section>
+            <section class="dashboard-chart month-chart-card"><div class="chart-heading"><div><span class="admin-kicker">Planejamento</span><h3>Previsões de término</h3><p>Próximos seis meses</p></div></div><div class="month-chart" id="overview-month-chart" aria-label="Previsões de término por mês"></div></section>
+          </div>
+
+          <section class="overdue-insights">
+            <div class="insights-heading"><div><span class="admin-kicker">Entregas de relatórios</span><h2>Onde estão os maiores atrasos</h2><p>Ranking calculado pelos prazos vencidos sem relatório entregue no portal.</p></div><span class="insights-total"><strong id="overview-overdue-total">0</strong> estudantes</span></div>
+            <div class="insight-grid">
+              <article class="insight-card"><div class="insight-card-title"><span data-icon="clock" aria-hidden="true"></span><div><h3>Maiores atrasos</h3><p>Estudantes há mais dias sem entrega</p></div></div><div class="ranking-list" id="overview-student-ranking"></div></article>
+              <article class="insight-card"><div class="insight-card-title"><span data-icon="chart" aria-hidden="true"></span><div><h3>Cursos com mais estudantes em atraso</h3><p>Quantidade de estudantes sem entrega</p></div></div><div class="ranking-list" id="overview-course-ranking"></div></article>
+              <article class="insight-card"><div class="insight-card-title"><span data-icon="users" aria-hidden="true"></span><div><h3>Orientadores vinculados</h3><p>Orientandos com entregas em atraso; a responsabilidade da entrega é do estudante</p></div></div><div class="ranking-list" id="overview-advisor-ranking"></div></article>
+            </div>
+          </section>
+
+          <section class="overview-automation"><div class="automation-symbol" data-icon="send" aria-hidden="true"></div><div><span class="admin-kicker">Rotinas automáticas</span><h2>Comunicação integrada, acompanhamento centralizado</h2><p>Solicitações de TCE, documentos, relatório parcial, previsão de término e conclusão ficam reunidos no mesmo fluxo.</p></div><button class="admin-button ghost" type="button" data-open-view="automation">Acompanhar envios</button></section>
+        </section>
+
+        <div id="tracking-view" hidden>
+
+        <section class="stat-grid" aria-label="Resumo dos estágios">
+          <article class="stat-card"><span>Em andamento</span><strong id="stat-active">0</strong><small>estágios ativos</small></article>
+          <article class="stat-card warning"><span>Com prazo próximo</span><strong id="stat-soon">0</strong><small>próximos 7 dias</small></article>
+          <article class="stat-card danger"><span>Prazos atingidos</span><strong id="stat-due">0</strong><small>aguardando providência</small></article>
+          <article class="stat-card suspended"><span>Retirados</span><strong id="stat-suspended">0</strong><small>fora do acompanhamento e dos avisos</small></article>
+        </section>
+
+        <section class="admin-panel filters-panel">
+          <div class="search-field"><label for="search-input">Pesquisar</label><input id="search-input" type="search" placeholder="Nome, curso ou empresa"></div>
+          <label>Prazos<select id="deadline-filter"><option value="all">Todos</option><option value="due">Atingidos</option><option value="soon">Próximos 7 dias</option><option value="ok">No prazo</option><option value="incomplete">Cadastro incompleto</option></select></label>
+        </section>
+
+        <section class="list-group" aria-labelledby="pending-list-title">
+          <div class="list-heading"><div><span class="admin-kicker">Acompanhamento</span><h2 id="pending-list-title">Em acompanhamento</h2></div><span class="list-count" id="pending-list-count">0</span></div>
+          <section class="internship-list" id="internship-list" aria-live="polite"></section>
+        </section>
+        <section class="list-group sent-group" id="sent-group" aria-labelledby="sent-list-title">
+          <div class="list-heading"><div><span class="admin-kicker">Sem ação imediata</span><h2 id="sent-list-title">Acompanhamentos organizados</h2></div><span class="list-count" id="sent-list-count">0</span></div>
+          <section class="internship-list" id="sent-internship-list" aria-live="polite"></section>
+        </section>
+        <section class="list-group suspended-group" id="suspended-group" aria-labelledby="suspended-list-title" hidden>
+          <div class="list-heading"><div><span class="admin-kicker">Fora do acompanhamento</span><h2 id="suspended-list-title">Retirados do acompanhamento</h2><p>Não recebem e-mails automáticos, não aparecem nos prazos e não são considerados concluídos.</p></div><span class="list-count" id="suspended-list-count">0</span></div>
+          <section class="internship-list" id="suspended-internship-list" aria-live="polite"></section>
+        </section>
+        <div class="empty-state" id="empty-state" hidden><div data-icon="clipboard" aria-hidden="true"></div><h2>Nenhum estágio encontrado</h2><p>Cadastre um estágio ou altere os filtros selecionados.</p></div>
+        </div>
+
+        <section id="inbox-view" aria-label="Caixa de entrada" hidden>
+        <nav class="inbox-switcher" aria-label="Filas da caixa de entrada">
+          <button type="button" data-inbox-view="requests-view" aria-controls="requests-view" aria-pressed="true">Solicitações de TCE <span class="list-count" id="tce-request-count">0</span></button>
+          <button type="button" data-inbox-view="reports-view" aria-controls="reports-view" aria-pressed="false">Relatórios <span class="list-count" id="report-count">0</span></button>
+        </nav>
+        <section id="requests-view" aria-label="Solicitações de TCE">
+          <p class="inbox-note" id="tce-correction-summary" hidden></p>
+          <section class="tce-request-list" id="tce-request-list" aria-live="polite"></section>
+          <p class="inbox-empty" id="tce-empty-state">Nenhuma solicitação de TCE na fila.</p>
+        </section>
+
+        <section id="reports-view" aria-label="Relatórios recebidos" hidden>
+          <p class="inbox-note">Ao conferir um relatório arquivado, o PDF sai desta lista e do Supabase. A cópia fica no Google Drive.</p>
+          <section class="report-admin-list" id="report-admin-list" aria-live="polite"></section>
+          <p class="inbox-empty" id="report-empty-state">Nenhum relatório na fila.</p>
+        </section>
+        </section>
+
+        <section id="notifications-view" hidden>
+          <div class="requests-intro notification-toolbar"><div><span class="admin-kicker">Comunicação automática</span><h2>Central de notificações</h2><p>Acompanhe mensagens pendentes, enviadas pelo Gmail ou com falha. “Enviado” não confirma leitura nem chegada à caixa de entrada.</p></div><button class="admin-button danger-outline" id="clear-sent-notifications" type="button">Limpar notificações enviadas</button></div>
+          <section class="automation-summary"><article><span>Relatório parcial</span><strong>Automático</strong><small>Na data cadastrada, salvo quando o documento já foi recebido.</small></article><article><span>Previsão de término</span><strong>Automático</strong><small>Orienta sobre documentos finais ou prorrogação.</small></article><article><span>Contingência manual</span><strong>Disponível</strong><small>Use somente se uma cobrança precisar ser repetida.</small></article></section>
+          <details class="fallback-tools"><summary>Abrir ferramentas manuais de contingência</summary><div class="fallback-actions"><button class="admin-button ghost" id="copy-partial-emails" type="button">Copiar e-mails · parcial</button><button class="admin-button ghost" id="copy-final-emails" type="button">Copiar e-mails · documentos finais</button><button class="admin-button bulk-sent" id="mark-copied-emails-sent" type="button" disabled>Marcar última lista como enviada</button></div></details>
+          <section class="notification-admin-list" id="notification-admin-list" aria-live="polite"></section>
+          <div class="empty-state" id="notification-empty-state"><div data-icon="mail" aria-hidden="true"></div><h2>Nenhuma notificação registrada</h2><p>As mensagens automáticas aparecerão aqui.</p></div>
+        </section>
+
+        <section id="admin-agreements-view" hidden>
+          <div class="requests-intro"><div><span class="admin-kicker">Parcerias de estágio</span><h2>Empresas conveniadas</h2><p>Consulte os convênios ativos e inativos. Convênios sem data de término informada aparecem como ativos, conforme a consulta pública.</p></div></div>
+          <div class="agreement-toolbar"><label class="agreement-search">Pesquisar instituição, descrição ou número<input id="admin-agreement-search" type="search" placeholder="Digite para pesquisar"></label><div class="agreement-tabs" aria-label="Situação dos convênios"><button class="agreement-tab active" type="button" data-admin-agreement-view="active" aria-pressed="true">Ativos <span id="admin-active-agreement-count">0</span></button><button class="agreement-tab" type="button" data-admin-agreement-view="inactive" aria-pressed="false">Inativos <span id="admin-inactive-agreement-count">0</span></button></div></div>
+          <div class="agreement-tabs" aria-label="Acompanhamento de vencimentos"><button class="agreement-tab" type="button" data-admin-agreement-view="expiring" aria-pressed="false">Vencem em até 90 dias <span id="admin-expiring-agreement-count">0</span></button><button class="agreement-tab" type="button" data-admin-agreement-view="expired" aria-pressed="false">Vencidos <span id="admin-expired-agreement-count">0</span></button></div>
+          <p>Propostas de renovação são enviadas somente após revisão e confirmação da COERI. As respostas devem ser acompanhadas no e-mail da coordenação.</p>
+          <p id="admin-agreement-status" class="agreement-status" role="status"></p>
+          <section id="admin-agreement-list" class="agreement-list" aria-live="polite"></section>
+          <p id="admin-agreement-empty" class="agreement-empty" hidden>Nenhum convênio encontrado. Altere a pesquisa ou importe os convênios em Cadastros.</p>
+        </section>
+        <section id="records-tools-view" hidden>
+          <div class="requests-intro"><div><span class="admin-kicker">Dados administrativos</span><h2>Importar, exportar e atualizar</h2><p>Ferramentas usadas periodicamente para manter o painel e as listas públicas atualizados.</p></div></div>
+          <div class="records-tools"><button class="admin-button ghost" id="import-academic-button" type="button">Importar estágios</button><button class="admin-button ghost" id="import-students-button" type="button">Complementar estudantes</button><button class="admin-button ghost" id="import-agreements-button" type="button">Importar convênios</button><button class="admin-button ghost" id="export-ifms-button" type="button">Exportar seguro IFMS</button><button class="admin-button ghost" id="export-internship-type-year-button" type="button">Relatório: modalidade por ano</button></div>
+        </section>
+        <section id="coordination-users-view" class="coordination-users-admin" hidden>
+          <div class="requests-intro advisor-heading"><div><span class="admin-kicker">Acesso institucional</span><h2>Usuários das coordenações</h2><p>Crie contas com senha temporária e defina quais cursos cada coordenação poderá acompanhar.</p></div><button class="admin-button primary" id="new-coordination-user" type="button">+ Novo usuário</button></div>
+          <p class="form-message coordination-users-message" id="coordination-users-message" role="status"></p>
+          <section class="coordination-user-list" id="coordination-user-list" aria-live="polite"></section>
+          <div class="empty-state" id="coordination-users-empty" hidden><div data-icon="lock" aria-hidden="true"></div><h2>Nenhum acesso cadastrado</h2><p>Use “Novo usuário” para criar o primeiro acesso.</p></div>
+        </section>
+        <section id="advisors-view" hidden>
+          <div class="requests-intro advisor-heading"><div><span class="admin-kicker">Lista pública</span><h2>Professores orientadores</h2><p>Cadastre os docentes exibidos na página “Como começar” e no formulário de solicitação de TCE.</p></div><button class="admin-button primary" id="new-advisor-button" type="button">+ Novo orientador</button></div>
+          <section class="advisor-admin-list" id="advisor-admin-list" aria-live="polite"></section>
+          <div class="empty-state" id="advisor-empty-state" hidden><div data-icon="teacher" aria-hidden="true"></div><h2>Nenhum orientador cadastrado</h2><p>Use “Novo orientador” para iniciar a lista.</p></div>
+          <form id="signature-settings-form" class="process-box signature-settings-box">
+            <span class="admin-kicker">Estágio interno</span>
+            <h2>Representante institucional</h2>
+            <p>Estes dados serão usados automaticamente como concedente quando a solicitação for de estágio interno.</p>
+            <div class="admin-form-grid">
+              <label>Nome completo do diretor-geral<input id="director-name" required maxlength="180" autocomplete="name"></label>
+              <label>E-mail institucional do diretor-geral<input id="director-email" required type="email" maxlength="254" autocomplete="email"></label>
+            </div>
+            <p class="form-message" id="signature-settings-message" role="alert"></p>
+            <div class="status-actions"><button class="admin-button primary" type="submit">Salvar representante</button></div>
+          </form>
+        </section>
+        <section id="maintenance-view" hidden>
+          <div class="requests-intro maintenance-heading"><div><span class="admin-kicker">Saúde do sistema</span><h2>Manutenção e consumo</h2><p>Indicadores internos do projeto e atalhos para a medição oficial do Supabase.</p></div><button class="admin-button primary" id="refresh-maintenance" type="button">Atualizar indicadores</button></div>
+          <p class="maintenance-status" id="maintenance-status" role="status">Abra esta aba para consultar os indicadores.</p>
+          <section class="maintenance-grid">
+            <article class="maintenance-card database-usage"><span>Banco de dados</span><strong id="maintenance-db-size">—</strong><small id="maintenance-db-percent">Limite gratuito de referência: 500 MB</small><div class="usage-track" aria-hidden="true"><span id="maintenance-db-bar"></span></div><p>O modo somente leitura pode ser ativado quando o banco ultrapassa 500 MB no plano gratuito.</p></article>
+            <article class="maintenance-card"><span>Última movimentação</span><strong id="maintenance-last-change">—</strong><small>Última inclusão ou atualização registrada</small></article>
+            <article class="maintenance-card status-ok"><span>Conexão</span><strong id="maintenance-connection">Aguardando</strong><small>Consulta protegida pelo login da COERI</small></article>
+          </section>
+          <section class="maintenance-records" aria-label="Quantidade de registros"><article><strong id="maintenance-internships">—</strong><span>Estágios em andamento</span></article><article><strong id="maintenance-requests">—</strong><span>Novos TCEs</span></article><article><strong id="maintenance-protocols">—</strong><span>Status de protocolos</span></article><article><strong id="maintenance-agreements">—</strong><span>Convênios</span></article><article><strong id="maintenance-advisors">—</strong><span>Orientadores</span></article><article><strong id="maintenance-assignments">—</strong><span>Reservas de orientação</span></article></section>
+          <div class="maintenance-official"><div><h3>Consumo mensal oficial</h3><p>Tráfego, chamadas das funções e demais métricas são contabilizados pela organização. Consulte o painel oficial para os valores exatos do ciclo atual.</p><ul><li>Banco de dados gratuito: 500 MB por projeto.</li><li>Tráfego incluído: 5 GB por organização.</li><li>Funções: 500.000 chamadas por ciclo.</li></ul></div><div class="maintenance-links"><a class="admin-button primary" href="https://supabase.com/dashboard/org/nqniatcuapxgdyhiwtlz/usage" target="_blank" rel="noopener">Abrir consumo no Supabase ↗</a><a class="admin-button ghost" href="https://supabase.com/dashboard/project/ztppjygemmejgnovijgy" target="_blank" rel="noopener">Abrir projeto ↗</a><a href="https://supabase.com/docs/guides/platform/billing-on-supabase" target="_blank" rel="noopener">Consultar limites oficiais ↗</a></div></div>
+          <p class="maintenance-updated" id="maintenance-updated"></p>
+        </section>
+        </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+  <dialog id="advisor-dialog" class="admin-dialog small">
+    <form id="advisor-form" class="dialog-content">
+      <div class="dialog-header"><div><span class="admin-kicker">Lista pública</span><h2 id="advisor-dialog-title">Novo orientador</h2></div><button class="icon-button" type="button" data-close-advisor aria-label="Fechar">×</button></div>
+      <input id="advisor-id" type="hidden">
+      <div class="admin-form-grid">
+        <label class="full">Nome completo<input id="advisor-name" required maxlength="180" autocomplete="off"></label>
+        <label>E-mail institucional<input id="advisor-email" required type="email" maxlength="254" autocomplete="email"><small>Usado quando o convite for enviado por e-mail.</small></label>
+        <label>WhatsApp<input id="advisor-phone" class="mask-phone" type="tel" maxlength="15" inputmode="tel" placeholder="(67) 99999-9999" autocomplete="tel"><small>Usado quando o convite for enviado pelo WhatsApp.</small></label>
+        <label class="full">Cursos ou áreas que pode orientar<textarea id="advisor-areas" required maxlength="500" rows="3" placeholder="Ex.: Informática · TADS · Engenharia da Computação"></textarea></label>
+        <label>Ordem de exibição<input id="advisor-order" type="number" min="0" step="1" value="0"></label>
+        <label>Limite de orientações por semestre<input id="advisor-limit" type="number" min="1" max="100" step="1" value="5" required><small>Ao atingir esse total, o docente ficará indisponível no formulário.</small></label>
+        <label class="advisor-active-field"><input id="advisor-active" type="checkbox" checked> <span><strong>Exibir publicamente</strong><small>Desmarque para ocultar sem excluir o cadastro.</small></span></label>
+      </div>
+      <p class="form-message" id="advisor-message" role="alert"></p>
+      <div class="dialog-actions"><button class="admin-button danger-outline" id="delete-advisor-button" type="button" hidden>Excluir</button><span class="dialog-spacer"></span><button class="admin-button ghost" type="button" data-close-advisor>Cancelar</button><button class="admin-button primary" type="submit">Salvar orientador</button></div>
+    </form>
+  </dialog>
+  <dialog id="coordination-user-dialog" class="admin-dialog small">
+    <form id="coordination-user-form" class="dialog-content">
+      <div class="dialog-header"><div><span class="admin-kicker">Acesso das coordenações</span><h2 id="coordination-user-dialog-title">Novo usuário</h2></div><button class="icon-button" type="button" data-close-coordination-user aria-label="Fechar">×</button></div>
+      <div class="admin-form-grid">
+        <label class="full">Nome da coordenação<input id="coordination-user-name" required maxlength="180" placeholder="Ex.: Coordenação de Análise e Desenvolvimento de Sistemas"></label>
+        <label class="full">E-mail institucional<input id="coordination-user-email" required type="email" maxlength="254" placeholder="coordenacao.tl@ifms.edu.br"></label>
+        <label class="full">Senha temporária<input id="coordination-user-password" type="text" minlength="6" maxlength="72" autocomplete="off" placeholder="Ex.: @coinf"><small>Opcional. Se ficar vazio, o sistema gera uma senha segura. Ao editar, preencha somente para substituir a senha atual.</small></label>
+        <fieldset class="full coordination-course-options"><legend>Cursos autorizados</legend>
+          <label><input type="checkbox" value="ads"> Análise e Desenvolvimento de Sistemas</label><label><input type="checkbox" value="engenharia_computacao"> Engenharia de Computação</label><label><input type="checkbox" value="engenharia_controle_automacao"> Engenharia de Controle e Automação</label><label><input type="checkbox" value="tecnico_eletrotecnica"> Técnico em Eletrotécnica</label><label><input type="checkbox" value="tecnico_informatica"> Técnico em Informática</label><label><input type="checkbox" value="tecnologia_automacao_industrial"> Tecnologia em Automação Industrial</label><label><input type="checkbox" value="especializacao_docencia_epct"> Especialização em Docência para EPCT</label><label><input type="checkbox" value="tecnico_administracao"> Técnico em Administração</label>
+        </fieldset>
+        <label class="full advisor-active-field"><input id="coordination-user-active" type="checkbox" checked> <span><strong>Acesso ativo</strong><small>Desative para bloquear o painel sem apagar o cadastro.</small></span></label>
+      </div>
+      <p class="form-message" id="coordination-user-form-message" role="alert"></p>
+      <div class="dialog-actions"><button class="admin-button ghost" type="button" data-close-coordination-user>Cancelar</button><button class="admin-button primary" type="submit">Salvar usuário</button></div>
+    </form>
+  </dialog>
+  <dialog id="internship-dialog" class="admin-dialog">
+    <form id="internship-form" class="dialog-content">
+      <div class="dialog-header"><div><span class="admin-kicker">Cadastro</span><h2 id="internship-dialog-title">Novo estágio</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Fechar">×</button></div>
+      <input type="hidden" id="internship-id">
+      <div class="admin-form-grid">
+        <label class="full">Número do estágio<input id="internship-number" placeholder="Pode ser preenchido depois. Ex.: 001/2026"></label>
+        <label class="full">Nome completo do estudante<input id="student-name" required autocapitalize="characters" style="text-transform:uppercase"></label>
+        <label>CPF do estudante<input id="student-cpf" inputmode="numeric" maxlength="14" minlength="11" placeholder="000.000.000-00" required></label>
+        <label>Sexo<select id="student-sex"><option value="">Preencher depois</option><option value="Feminino">Feminino</option><option value="Masculino">Masculino</option><option value="Outro">Outro</option></select></label>
+        <label>Data de nascimento<input id="student-birth-date" type="date"></label>
+        <label>E-mail institucional<input id="student-email" type="email" placeholder="Pode ser preenchido depois"></label>
+        <label>WhatsApp<input id="student-whatsapp" type="tel" placeholder="Pode ser preenchido depois"></label>
+        <label>Curso<select id="student-course" required><option value="">Selecione</option><option>Análise e Desenvolvimento de Sistemas</option><option>Automação Industrial</option><option>Engenharia de Controle e Automação</option><option>Engenharia de Computação</option><option>Técnico Integrado em Eletrotécnica</option><option>Técnico Integrado em Informática</option><option>Técnico Integrado em Administração (EJA-EPT)</option><option>Especialização em Docência para EPCT</option></select></label>
+        <label>Empresa ou unidade concedente<input id="company-name" required></label>
+        <label>Previsão de término<input id="end-date" type="date"></label>
+        <label>Entrega do relatório parcial<input id="partial-date" type="date"></label>
+        <label>Entrega do relatório final<input id="final-date" type="date"></label>
+        <label>Seguro do estagiário<select id="insurance-provider"><option value="">Preencher depois</option><option value="IFMS">IFMS</option><option value="Empresa concedente">Empresa concedente</option></select></label>
+        <label class="full">Observações<textarea id="internship-notes" rows="3" placeholder="Informações adicionais para acompanhamento"></textarea></label>
+      </div>
+      <p class="form-message" id="internship-message" role="alert"></p>
+      <div class="dialog-actions"><button class="admin-button ghost" type="button" data-close-dialog>Cancelar</button><button class="admin-button primary" type="submit">Salvar estágio</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="import-dialog" class="admin-dialog import-dialog">
+    <div class="dialog-content">
+      <div class="dialog-header"><div><span class="admin-kicker">Sistema Acadêmico</span><h2>Importar estágios do CSV</h2></div><button class="icon-button" type="button" data-close-import aria-label="Fechar">×</button></div>
+      <div class="import-instructions"><strong>Antes de importar</strong><p>Exporte o resultado com os filtros do Campus Três Lagoas. O arquivo será analisado no navegador e somente as alterações confirmadas serão enviadas ao banco.</p></div>
+      <label class="import-file">Arquivo CSV<input id="academic-csv-file" type="file" accept=".csv,text/csv"></label>
+      <p class="form-message" id="import-message" role="alert"></p>
+      <div id="import-summary" class="import-summary" hidden></div>
+      <div id="import-preview-wrap" class="import-preview-wrap" hidden><table class="import-preview"><thead><tr><th>Importar</th><th>Ação</th><th>ID</th><th>Estudante</th><th>Curso</th><th>Concedente</th><th>Previsão</th></tr></thead><tbody id="import-preview-body"></tbody></table></div><div id="missing-academic-section" class="missing-academic-section" hidden><div class="missing-warning"><strong>Estágios que não constam neste CSV</strong><p>Confira se o arquivo contém a lista completa de estágios em andamento. Selecione somente os que foram efetivamente concluídos e podem ser removidos do acompanhamento.</p></div><div class="import-preview-wrap"><table class="import-preview"><thead><tr><th>Concluído</th><th>ID</th><th>Número</th><th>Estudante</th><th>Curso</th><th>Previsão</th></tr></thead><tbody id="missing-academic-body"></tbody></table></div><button class="admin-button danger-outline" id="remove-missing-academic" type="button" disabled>Concluir e remover selecionados</button></div>
+      <div class="dialog-actions"><button class="admin-button ghost" type="button" data-close-import>Cancelar</button><button class="admin-button primary" id="confirm-import-button" type="button" disabled>Confirmar importação</button></div>
+    </div>
+  </dialog>
+  <dialog id="student-import-dialog" class="admin-dialog import-dialog">
+    <div class="dialog-content">
+      <div class="dialog-header"><div><span class="admin-kicker">Dados acadêmicos</span><h2>Complementar dados dos estudantes</h2></div><button class="icon-button" type="button" data-close-student-import aria-label="Fechar">×</button></div>
+      <div class="import-instructions"><strong>Somente complementação</strong><p>Esta importação não cria estágios e não substitui informações existentes. Serão preenchidos apenas CPF, nascimento, e-mail, telefone, matrícula e RA que estiverem vazios.</p></div>
+      <label class="import-file">Arquivo CSV<input id="student-csv-file" type="file" accept=".csv,text/csv"></label><label class="import-option"><input id="replace-student-emails" type="checkbox"> <span><strong>Substituir e-mails já cadastrados</strong><small>Quando marcado, o e-mail do CSV substituirá um e-mail diferente que já esteja salvo.</small></span></label>
+      <p class="form-message" id="student-import-message" role="alert"></p>
+      <div id="student-import-summary" class="import-summary" hidden></div>
+      <div id="student-import-preview-wrap" class="import-preview-wrap" hidden><table class="import-preview"><thead><tr><th>Atualizar</th><th>Ação</th><th>Estudante</th><th>CPF</th><th>E-mail</th><th>Nascimento</th><th>Telefone</th></tr></thead><tbody id="student-import-preview-body"></tbody></table></div>
+      <div class="dialog-actions"><button class="admin-button ghost" type="button" data-close-student-import>Cancelar</button><button class="admin-button primary" id="confirm-student-import" type="button" disabled>Confirmar complementação</button></div>
+    </div>
+  </dialog>
+  <dialog id="agreement-import-dialog" class="admin-dialog import-dialog">
+    <div class="dialog-content"><div class="dialog-header"><div><span class="admin-kicker">Empresas conveniadas</span><h2>Importar convênios do CSV</h2></div><button class="icon-button" type="button" data-close-agreement-import aria-label="Fechar">×</button></div><div class="import-instructions"><strong>Atualização da página pública</strong><p>Confira as inclusões e alterações antes de confirmar. Convênios vencidos serão exibidos automaticamente na aba “Inativos”; o arquivo CSV não será armazenado.</p></div><label class="import-file">Arquivo CSV<input id="agreement-csv-file" type="file" accept=".csv,text/csv"></label><p class="form-message" id="agreement-import-message" role="alert"></p><div id="agreement-import-summary" class="import-summary" hidden></div><div id="agreement-import-preview-wrap" class="import-preview-wrap" hidden><table class="import-preview"><thead><tr><th>Importar</th><th>Ação</th><th>ID</th><th>Número</th><th>Instituição externa</th><th>Início</th><th>Fim</th></tr></thead><tbody id="agreement-import-preview-body"></tbody></table></div><div class="dialog-actions"><button class="admin-button ghost" type="button" data-close-agreement-import>Cancelar</button><button class="admin-button primary" id="confirm-agreement-import" type="button" disabled>Confirmar importação</button></div></div>
+  </dialog>
+  <dialog id="message-dialog" class="admin-dialog small">
+    <div class="dialog-content"><div class="dialog-header"><div><span class="admin-kicker">Lembrete</span><h2 id="message-title">Mensagem ao estudante</h2></div><button class="icon-button" type="button" data-close-message aria-label="Fechar">×</button></div><label class="message-label">Texto da mensagem<textarea id="message-text" rows="9"></textarea></label><div class="dialog-actions"><button class="admin-button ghost" id="copy-message" type="button">Copiar texto</button><a class="admin-button primary" id="open-email" href="#">Abrir no e-mail</a></div></div>
+  </dialog>
+
+  <dialog id="report-correction-dialog" class="admin-dialog small">
+    <form id="report-correction-form" class="dialog-content">
+      <div class="dialog-header"><div><span class="admin-kicker">Análise documental</span><h2>Solicitar alteração</h2></div><button class="icon-button" type="button" data-close-report-correction aria-label="Fechar">×</button></div>
+      <p>Descreva objetivamente o que deve ser corrigido. O estudante receberá estas orientações por e-mail e deverá reenviar o documento pelo portal.</p>
+      <input id="report-correction-id" type="hidden">
+      <label class="message-label">Orientações para o estudante<textarea id="report-correction-note" rows="7" minlength="5" maxlength="2000" required placeholder="Ex.: Falta a assinatura do supervisor na página 2. Corrija, gere um novo PDF e reenvie pelo portal."></textarea></label>
+      <p class="form-message" id="report-correction-message" role="alert"></p>
+      <div class="dialog-actions"><button class="admin-button ghost" type="button" data-close-report-correction>Cancelar</button><button class="admin-button primary" type="submit">Registrar e enviar e-mail</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="tce-dialog" class="admin-dialog tce-dialog">
+    <form id="tce-process-form" class="dialog-content">
+      <div class="dialog-header"><div><span class="admin-kicker">Solicitação recebida</span><h2 id="tce-dialog-title">Novo TCE</h2></div><button class="icon-button" type="button" data-close-tce aria-label="Fechar">×</button></div>
+      <div id="tce-request-details" class="tce-request-details"></div>
+      <section class="process-box autentique-box">
+        <h3>Enviar para assinatura pelo Autentique</h3>
+        <p>Anexe o PDF gerado pelo sistema acadêmico. O Autentique registrará as assinaturas e a trilha de auditoria sem inserir campos em posições fixas do documento.</p>
+        <div class="admin-form-grid"><label class="full">TCE em PDF (até 10 MB)<input id="tce-pdf" type="file" accept="application/pdf,.pdf"></label></div>
+        <div class="autentique-signer-grid">
+          <fieldset class="signer-card"><legend>Representante da concedente</legend><label>Nome<input id="signer-company-name" autocomplete="name"></label><label>Enviar convite por<select id="signer-company-delivery" class="signer-delivery"><option value="email">E-mail</option><option value="whatsapp">WhatsApp</option></select></label><label data-contact="email">E-mail<input id="signer-company-email" type="email" autocomplete="email"></label><label data-contact="whatsapp" hidden>WhatsApp<input id="signer-company-phone" class="mask-phone" type="tel" maxlength="15" inputmode="tel" autocomplete="tel" placeholder="(67) 99999-9999"></label></fieldset>
+          <fieldset class="signer-card"><legend>Responsável da COERI</legend><label>Nome<input id="signer-coeri-name" value="Muriel Vieira Teixeira" autocomplete="name"></label><label>Enviar convite por<select id="signer-coeri-delivery" class="signer-delivery"><option value="email">E-mail</option><option value="whatsapp">WhatsApp</option></select></label><label data-contact="email">E-mail<input id="signer-coeri-email" type="email" value="coeri.tl@ifms.edu.br" autocomplete="email"></label><label data-contact="whatsapp" hidden>WhatsApp<input id="signer-coeri-phone" class="mask-phone" type="tel" maxlength="15" inputmode="tel" autocomplete="tel" placeholder="(67) 99999-9999"></label></fieldset>
+          <fieldset class="signer-card"><legend>Estudante</legend><label>Nome<input id="signer-student-name" readonly></label><label>Enviar convite por<select id="signer-student-delivery" class="signer-delivery"><option value="email">E-mail</option><option value="whatsapp">WhatsApp</option></select></label><label data-contact="email">E-mail<input id="signer-student-email" type="email" readonly></label><label data-contact="whatsapp" hidden>WhatsApp<input id="signer-student-phone" class="mask-phone" type="tel" maxlength="15" inputmode="tel" placeholder="(67) 99999-9999"></label></fieldset>
+          <fieldset class="signer-card"><legend>Professor orientador</legend><label>Nome<input id="signer-advisor-name" readonly></label><label>Enviar convite por<select id="signer-advisor-delivery" class="signer-delivery"><option value="email">E-mail</option><option value="whatsapp">WhatsApp</option></select></label><label data-contact="email">E-mail<input id="signer-advisor-email" type="email" autocomplete="email"></label><label data-contact="whatsapp" hidden>WhatsApp<input id="signer-advisor-phone" class="mask-phone" type="tel" maxlength="15" inputmode="tel" autocomplete="tel" placeholder="(67) 99999-9999"></label></fieldset>
+          <fieldset class="signer-card" id="supervisor-signer-card"><legend>Supervisor</legend><label class="same-signer-check"><input id="supervisor-is-advisor" type="checkbox"> <span><strong>É também o professor orientador</strong><small>Será enviado somente um convite de assinatura para essa pessoa.</small></span></label><label>Nome<input id="signer-supervisor-name" readonly></label><label>Enviar convite por<select id="signer-supervisor-delivery" class="signer-delivery"><option value="email">E-mail</option><option value="whatsapp">WhatsApp</option></select></label><label data-contact="email">E-mail<input id="signer-supervisor-email" type="email" autocomplete="email"></label><label data-contact="whatsapp" hidden>WhatsApp<input id="signer-supervisor-phone" class="mask-phone" type="tel" maxlength="15" inputmode="tel" autocomplete="tel" placeholder="(67) 99999-9999"></label></fieldset>
+          <fieldset id="guardian-signer-fields" class="signer-card" hidden><legend>Responsável legal</legend><label>Nome<input id="signer-guardian-name" readonly></label><label>Enviar convite por<select id="signer-guardian-delivery" class="signer-delivery"><option value="email">E-mail</option><option value="whatsapp">WhatsApp</option></select></label><label data-contact="email">E-mail<input id="signer-guardian-email" type="email" autocomplete="email"></label><label data-contact="whatsapp" hidden>WhatsApp<input id="signer-guardian-phone" class="mask-phone" type="tel" maxlength="15" inputmode="tel" autocomplete="tel" placeholder="(67) 99999-9999"></label></fieldset>
+        </div>
+        <label class="full sandbox-check"><input id="autentique-sandbox" type="checkbox"> <span><strong>Usar modo de teste (Sandbox)</strong><small>Marque somente para testes. O documento de teste não possui validade jurídica e será excluído pelo Autentique após alguns dias.</small></span></label>
+        <p class="form-message" id="autentique-message" role="alert"></p>
+        <div class="status-actions"><button class="admin-button primary" id="send-to-autentique" type="button">Gerar e enviar pelo Autentique</button></div>
+      </section>
+      <section class="process-box status-box">
+        <h3>Status público da solicitação</h3>
+        <p>O estudante verá somente o status, a observação e a data da atualização ao consultar o protocolo.</p>
+        <div class="admin-form-grid">
+          <label class="full">Status<select id="tce-public-status"><option value="recebido">Recebido pela COERI</option><option value="em_processamento">Em processamento pela COERI</option><option value="pendente_correcao">Pendente de correção</option><option value="tce_gerado">TCE gerado e encaminhado para assinaturas</option><option value="tce_negado">TCE negado — consulte a COERI</option></select></label>
+          <label class="full" id="tce-public-note-field">Observações para o estudante<textarea id="tce-public-note" rows="3" maxlength="1000" placeholder="Informe o que deve ser corrigido ou complementado."></textarea></label>
+          <label class="full" id="tce-document-url-field" hidden>Link do documento no Autentique<input id="tce-document-url" type="url" maxlength="1000" placeholder="https://app.autentique.com.br/..."></label>
+        </div>
+        <p class="form-message" id="tce-status-message" role="alert"></p>
+        <div class="status-actions"><button class="admin-button ghost" id="save-tce-status" type="button">Salvar status e observação</button></div>
+      </section>
+      <section class="process-box">
+        <h3>Registrar no acompanhamento</h3>
+        <p>Ao confirmar, os dados completos desta solicitação serão apagados. Permanecerão somente os dados necessários ao acompanhamento.</p>
+        <div class="admin-form-grid">
+          <label class="full">Número do estágio<input id="tce-internship-number" placeholder="Ex.: 001/2026"></label>
+          <label>Entrega do relatório parcial<input id="tce-partial-date" type="date"></label>
+          <label>Entrega do relatório final<input id="tce-final-date" type="date"></label>
+          <label class="full">Seguro do estagiário<select id="tce-insurance-provider" required><option value="">Selecione</option><option value="IFMS">IFMS</option><option value="Empresa concedente">Empresa concedente</option></select></label>
+        </div>
+      </section>
+      <input id="tce-request-id" type="hidden">
+      <p class="form-message" id="tce-process-message" role="alert"></p>
+      <div class="dialog-actions split-actions"><button class="admin-button danger-outline" id="delete-tce-request" type="button">Excluir solicitação</button><span></span><button class="admin-button ghost" type="button" data-close-tce>Cancelar</button><button class="admin-button primary" id="generate-tce-button" type="submit" formnovalidate>Gerar TCE</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="password-dialog" class="admin-dialog small">
+    <form id="password-form" class="dialog-content">
+      <div class="dialog-header"><div><span class="admin-kicker">Primeiro acesso</span><h2>Crie sua senha</h2></div></div>
+      <p>Defina uma senha permanente para os próximos acessos ao painel.</p>
+      <div class="admin-form-grid">
+        <label class="full">Nova senha<input id="new-password" type="password" autocomplete="new-password" required minlength="8"></label>
+        <label class="full">Confirme a nova senha<input id="confirm-password" type="password" autocomplete="new-password" required minlength="8"></label>
+      </div>
+      <p class="form-message" id="password-message" role="alert"></p>
+      <div class="dialog-actions"><button class="admin-button primary" type="submit">Salvar senha e entrar</button></div>
+    </form>
+  </dialog>
+
+  <template id="internship-card-template"><article class="internship-card"><div class="status-stripe"></div><div class="internship-main"><div class="internship-top"><div><span class="status-pill"></span><span class="incomplete-badge" hidden></span><div class="internship-number"></div><h2 class="student-name"></h2><p class="course-company"></p></div><button class="icon-button menu-action" type="button" aria-label="Editar cadastro">Editar</button></div><div class="contact-row"><a class="student-email"></a><a class="student-whatsapp"></a><span class="insurance"></span></div><div class="deadline-grid"><div class="deadline partial"><span>Relatório parcial</span><strong></strong><small></small><label class="sent-check"><input class="reminder-sent" data-reminder-type="partial" type="checkbox"> Aviso enviado</label></div><div class="deadline final"><span>Relatório final</span><strong></strong><small></small><label class="sent-check"><input class="reminder-sent" data-reminder-type="final" type="checkbox"> Aviso enviado</label></div><div class="deadline end"><span>Previsão de término</span><strong></strong><small></small></div></div><div class="suspension-note" hidden></div><details class="notes-wrap"><summary>Ver observações</summary><div class="notes"></div></details><div class="card-actions"><button class="admin-button reminder partial-reminder" type="button">Mensagem: parcial</button><button class="admin-button reminder final-reminder" type="button">Mensagem: final</button><button class="admin-button long-overdue-reminder" type="button" hidden>Cobrar atraso superior a 1 ano</button><button class="admin-button suspend-button" type="button">Retirar do acompanhamento</button><button class="admin-button complete-button" type="button">Marcar como concluído</button></div></div></article></template>
+
+  <script src="/assets/icons.js?v=20260925-1"></script>
+  <script src="/assets/supabase-config.js?v=20260720-1"></script>
+  <dialog id="agreement-renewal-dialog" class="admin-dialog">
+    <form id="agreement-renewal-form" class="dialog-content">
+      <div class="dialog-header"><h2>Revisar proposta de renovação</h2><button id="close-agreement-renewal" type="button" class="icon-button" aria-label="Fechar">×</button></div>
+      <p>O envio será feito pela conta da COERI. Confira o contato sincronizado; as respostas serão encaminhadas para coeri.tl@ifms.edu.br.</p>
+      <label class="field">Destinatário<input id="agreement-renewal-recipient" type="email" readonly></label>
+      <label class="field">Assunto<input id="agreement-renewal-subject" readonly></label>
+      <label class="field">Mensagem<textarea id="agreement-renewal-body" rows="18" readonly></textarea></label>
+      <p id="agreement-renewal-message" class="form-message" role="alert"></p>
+      <div class="dialog-actions"><button id="send-agreement-renewal" class="admin-button primary" type="submit">Confirmar e enviar e-mail</button></div>
+    </form>
+  </dialog>
+  <script type="module" src="/assets/admin.js?v=20261203-10"></script>
+</body>
+</html>

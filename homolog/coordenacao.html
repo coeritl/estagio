@@ -1,0 +1,118 @@
+<!-- Gerado por scripts/build-homolog.mjs -->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Panorama de Estágios | Coordenações</title>
+  <link rel="stylesheet" href="/assets/styles.css?v=20260720-1">
+  <link rel="stylesheet" href="/assets/coordination.css?v=20260925-7">
+<link rel="stylesheet" href="/homolog/visual.css?v=1"></head>
+<body class="homolog-ui coordination-body">
+  <main>
+    <section class="coordination-login" id="coordination-login">
+      <form class="coordination-login-card" id="coordination-login-form">
+        <a href="/homolog/" class="coordination-brand"><img src="/assets/logo-ifms-tres-lagoas.png" alt="IFMS Campus Três Lagoas"></a>
+        <span class="coordination-kicker">Área das coordenações</span>
+        <h1>Panorama dos estágios</h1>
+        <p>Consulte os estágios vinculados aos cursos da sua coordenação.</p>
+        <label>E-mail institucional<input id="coordination-email" type="email" autocomplete="username" required placeholder="coordenacao.tl@ifms.edu.br"></label>
+        <label>Senha<input id="coordination-password" type="password" autocomplete="current-password" required minlength="6"></label>
+        <button type="submit" class="coordination-button primary">Entrar</button>
+        <p class="coordination-message" id="coordination-login-message" role="alert"></p>
+        <a href="/homolog/" class="coordination-back">← Voltar ao portal de estágios</a>
+      </form>
+    </section>
+
+    <section class="coordination-dashboard" id="coordination-dashboard" hidden>
+      <header class="coordination-topbar"><div class="coordination-topbar-inner"><a href="/homolog/"><img src="/assets/logo-ifms-tres-lagoas.png" alt="IFMS Campus Três Lagoas"></a><div><span>COERI</span><strong>Panorama das coordenações</strong></div><div class="coordination-account"><span id="coordination-account-email"></span><button id="coordination-logout" type="button">Sair</button></div></div></header>
+      <div class="coordination-container">
+        <header class="coordination-heading"><div><span class="coordination-kicker">Acompanhamento acadêmico</span><h1 id="coordination-name">Coordenação de curso</h1><p id="coordination-date"></p></div><button class="coordination-button secondary" id="coordination-refresh" type="button">Atualizar dados</button></header>
+      <div class="coordination-notice"><strong>Visão somente para acompanhamento</strong><span>Os registros são administrados pela COERI. Para solicitar correções, escreva para <a href="mailto:coeri.tl@ifms.edu.br">coeri.tl@ifms.edu.br</a>.</span></div>
+      <details class="coordination-service-section">
+        <summary><span>Atendimento ao estudante</span><strong>Solicitar TCE ou entregar relatórios</strong><i aria-hidden="true"></i></summary>
+        <div class="coordination-service-content">
+          <p>Use os mesmos fluxos públicos com sua identificação institucional registrada.</p>
+          <div class="coordination-service-grid">
+            <a class="coordination-service-card" href="/homolog/formulario-tce.html?origem=coordenacao"><span>TCE</span><strong>Solicitar TCE para estudante</strong><small>Preencha os dados, gere o protocolo e encaminhe para análise da COERI.</small></a>
+            <a class="coordination-service-card" href="/homolog/enviar-relatorios.html?origem=coordenacao"><span>Documentos</span><strong>Entregar relatórios do estudante</strong><small>Envie relatório parcial, final ou avaliação do supervisor.</small></a>
+          </div>
+        </div>
+      </details>
+        <p class="coordination-message panel-message" id="coordination-panel-message" role="alert" hidden></p>
+
+        <section class="coordination-metrics" aria-label="Indicadores principais">
+          <article><span>Estágios em andamento</span><strong id="metric-active">0</strong><small>nos cursos autorizados</small></article>
+          <article class="danger"><span>Finalização com prazo atingido</span><strong id="metric-overdue">0</strong><small>falta relatório final e/ou avaliação</small></article>
+          <article class="warning"><span>Previsão de término próxima</span><strong id="metric-soon">0</strong><small>nos próximos 30 dias</small></article>
+          <article class="academic"><span>Finalizados no acadêmico</span><strong id="metric-finalized">0</strong><small>visíveis para conferência</small></article>
+        </section>
+
+        <section class="coordination-visuals">
+          <article class="coordination-panel"><div class="panel-heading"><div><span class="coordination-kicker">Panorama</span><h2>Situação das entregas</h2></div></div><div class="coordination-donut-wrap"><div class="coordination-donut" id="coordination-donut"><div><strong id="donut-total">0</strong><span>estudantes</span></div></div><div class="coordination-legend" id="coordination-legend"></div></div></article>
+          <article class="coordination-panel"><div class="panel-heading"><div><span class="coordination-kicker">Planejamento</span><h2>Previsões de término</h2><p>Próximos seis meses</p></div></div><div class="coordination-months" id="coordination-months"></div></article>
+        </section>
+
+        <section class="coordination-rankings">
+          <div class="section-heading"><div><span class="coordination-kicker">Prioridade de finalização</span><h2>Estágios com prazo de término atingido</h2><p>Previsão de término vencida e ausência do relatório final e/ou da avaliação do estagiário pelo supervisor.</p></div><span><strong id="ranking-total">0</strong> estudantes</span></div>
+          <div class="coordination-ranking-grid">
+            <article class="coordination-panel priority-panel"><h3>Finalizações mais antigas</h3><div class="coordination-ranking" id="student-ranking"></div></article>
+          </div>
+          <article class="partial-followup"><div><span class="coordination-kicker">Acompanhamento secundário</span><h3>Relatórios parciais a acompanhar</h3><p>Estágios ainda em curso cuja data prevista para o relatório parcial já passou.</p></div><span class="partial-total"><strong id="partial-ranking-total">0</strong> estudantes</span><div class="coordination-ranking compact-ranking" id="partial-ranking"></div></article>
+        </section>
+
+        <aside class="student-guidance" aria-labelledby="student-guidance-title">
+          <div class="student-guidance-icon" data-icon="info" aria-hidden="true"></div>
+          <div class="student-guidance-copy">
+            <span class="coordination-kicker">Orientação para repassar ao estudante</span>
+            <h2 id="student-guidance-title">Como regularizar a entrega dos relatórios</h2>
+            <ol>
+              <li>Acesse o portal da COERI e abra o menu <strong>Relatórios</strong>.</li>
+              <li>Baixe o modelo necessário, preencha corretamente e providencie todas as assinaturas.</li>
+              <li>No próprio portal, escolha <strong>Enviar relatórios</strong>, informe o CPF e os demais dados solicitados e anexe o documento em PDF.</li>
+              <li>Depois do envio, acompanhe o e-mail institucional: a COERI confirmará a conclusão ou informará eventuais correções.</li>
+            </ol>
+          </div>
+          <div class="student-guidance-actions">
+            <a href="/homolog/relatorios.html" target="_blank" rel="noopener">Abrir modelos de relatórios</a>
+            <a class="primary" href="/homolog/enviar-relatorios.html" target="_blank" rel="noopener">Enviar documentos</a>
+          </div>
+        </aside>
+
+      <section class="coordination-list-section">
+          <div class="section-heading"><div><span class="coordination-kicker">Estágios vinculados</span><h2>Estudantes em acompanhamento</h2></div><label>Filtrar situação<select id="coordination-filter"><option value="all">Todos</option><option value="overdue">Finalização com prazo atingido</option><option value="partial">Relatório parcial a acompanhar</option><option value="soon">Término nos próximos 30 dias</option><option value="regular">Sem alerta prioritário</option></select></label></div>
+          <div class="coordination-list" id="coordination-list"></div>
+          <div class="coordination-empty" id="coordination-empty" hidden>Nenhum estágio encontrado neste filtro.</div>
+      </section>
+      <section class="coordination-list-section coordination-suspended-section" id="coordination-suspended-section" hidden>
+        <div class="section-heading"><div><span class="coordination-kicker">Fora do acompanhamento</span><h2>Retirados do acompanhamento</h2><p>Estes estudantes não recebem e-mails automáticos, não aparecem nos prazos e não estão marcados como concluídos.</p></div><span><strong id="coordination-suspended-count">0</strong> estudantes</span></div>
+        <div class="coordination-list" id="coordination-suspended-list"></div>
+      </section>
+      <section class="coordination-list-section">
+        <div class="section-heading"><div><span class="coordination-kicker">Rastreabilidade</span><h2>Envios realizados pela coordenação</h2><p>Últimas solicitações de TCE e entregas feitas nesta conta.</p></div></div>
+        <div class="coordination-history" id="coordination-history"></div>
+        <p class="coordination-empty" id="coordination-history-empty" hidden>Nenhum envio realizado por esta coordenação.</p>
+      </section>
+      </div>
+    </section>
+  </main>
+  <dialog class="coordination-password-dialog" id="coordination-password-dialog">
+    <form id="coordination-password-form">
+      <span class="coordination-kicker">Primeiro acesso</span>
+      <h2>Crie uma senha permanente</h2>
+      <p class="password-success"><strong>Login realizado com sucesso.</strong> Agora escolha uma senha nova e digite-a igualmente nos dois campos abaixo.</p>
+      <label>Nova senha<input id="coordination-new-password" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label>Confirme a nova senha<input id="coordination-confirm-password" type="password" autocomplete="new-password" minlength="8" required></label>
+      <p class="coordination-message" id="coordination-password-message" role="alert"></p>
+      <button class="coordination-button primary" type="submit">Definir senha e abrir dashboard</button>
+    </form>
+  </dialog>
+  <script src="/assets/icons.js?v=20260925-1"></script>
+  <script src="/assets/supabase-config.js?v=20260720-1"></script>
+  <script type="module" src="/assets/coordination.js?v=20261006-1"></script>
+</body>
+</html>

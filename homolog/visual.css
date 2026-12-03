@@ -1,0 +1,64 @@
+.homolog-ui {
+  --ink: #15243a;
+  --surface: #fff;
+  --canvas: #f1f5fa;
+  --line: #d9e2ed;
+  --signal: #006b60;
+  --navy: #14263e;
+  --admin-bg: var(--canvas);
+  --admin-text: var(--ink);
+  --admin-line: var(--line);
+  --admin-green: var(--signal);
+  --admin-green-dark: #00574e;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+.homolog-ui .topbar { background: var(--navy); color: #dce7f5; }
+.homolog-ui .topbar a { color: #fff; }
+.homolog-ui .site-header, .homolog-ui .admin-header { background: #fff; border-bottom: 1px solid var(--line); box-shadow: none; }
+.homolog-ui .nav-links .homolog-access { border: 1px solid var(--line); border-radius: 7px; padding: .45rem .65rem; color: var(--ink); }
+.homolog-ui .hero {
+  background: linear-gradient(115deg, #102034, #203c57);
+  color: #fff;
+  padding-block: clamp(2rem, 5vw, 4.5rem);
+}
+.homolog-ui .hero h1 { color: #fff; letter-spacing: -.045em; }
+.homolog-ui .hero p { color: #d7e3f1; }
+.homolog-ui .hero-grid { align-items: center; gap: clamp(1.5rem, 4vw, 4rem); }
+.homolog-ui .hero-card { background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 12px; box-shadow: none; transform: none; }
+.homolog-ui .hero-card h2 { color: var(--ink); }
+.homolog-ui .hero-card p { color: #526378; }
+.homolog-ui .hero-actions { flex-direction: row; flex-wrap: wrap; }
+.homolog-ui .quick-list a { border-radius: 7px; background: #f1f5fa; color: var(--ink); }
+.homolog-ui .notice-bar { background: #e4f2f0; color: #164d48; border: 0; }
+.homolog-ui .section-soft { background: #e8eef6; }
+.homolog-ui :is(.card,.course,.form-section,.report-upload-card,.dashboard-chart,.overview-card,.stat-card,.internship-card,.report-admin-card,.tce-request-card,.notification-card) {
+  border-radius: 10px;
+  box-shadow: none;
+}
+.homolog-ui :is(.btn,.admin-button) { border-radius: 7px; box-shadow: none; }
+.homolog-ui :is(.btn-green,.btn-primary,.admin-button.primary,.nav-cta) { background: var(--signal); color: #fff; }
+.homolog-ui :is(.btn-green,.btn-primary,.admin-button.primary,.nav-cta):hover { background: #00574e; color: #fff; }
+.homolog-ui :focus-visible { outline: 3px solid #497bb8; outline-offset: 3px; }
+.homolog-ui .login-screen {
+  background: linear-gradient(135deg,#0d1d31,#21435e);
+}
+.homolog-ui .login-card {
+  border-radius: 12px;
+  box-shadow: 0 18px 50px #08182e46;
+  border-top: 4px solid #18a596;
+}
+.homolog-ui .admin-container { width: min(1480px, calc(100% - 2rem)); }
+.homolog-ui .admin-sidebar .admin-tabs { padding: .55rem; background: var(--navy); border: 0; border-radius: 10px; }
+.homolog-ui .admin-sidebar .admin-tab { color: #e0eaf7; border-radius: 7px; }
+.homolog-ui .admin-sidebar .admin-tab-copy strong { color: inherit; }
+.homolog-ui .admin-sidebar .admin-tab .admin-tab-icon { background: #ffffff16; color: #e0eaf7; }
+.homolog-ui .admin-sidebar .admin-tab:hover { background: #ffffff15; border-color: transparent; }
+.homolog-ui .admin-sidebar .admin-tab.active { background: #c9eee7; border-color: transparent; color: #113e39; }
+.homolog-ui .admin-sidebar .admin-tab.active .admin-tab-icon { background: var(--signal); color: #fff; }
+.homolog-ui .overview-card { background: #fff; border-top-width: 3px; }
+.homolog-ui .overview-card:hover { transform: none; border-color: #699a94; }
+.homolog-ui .overview-card .metric-icon { border-radius: 7px; }
+.homolog-ui .inbox-switcher button[aria-pressed="true"] { background: #dff3ef; color: #00574e; }
+.homolog-ui .report-student-group { border-radius: 10px; background: #eaf0f7; }
