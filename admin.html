@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>Painel de Estágios | COERI</title>
   <link rel="stylesheet" href="assets/styles.css?v=20260720-1">
-  <link rel="stylesheet" href="assets/admin.css?v=20261203-8">
+  <link rel="stylesheet" href="assets/admin.css?v=20261203-9">
   <link rel="stylesheet" href="assets/agreements.css?v=20260723-2">
 </head>
 <body class="admin-body">
@@ -126,6 +126,7 @@
           <button type="button" data-inbox-view="reports-view" aria-controls="reports-view" aria-pressed="false">Relatórios <span class="list-count" id="report-count">0</span></button>
         </nav>
         <section id="requests-view" aria-label="Solicitações de TCE">
+          <p class="inbox-note" id="tce-correction-summary" hidden></p>
           <section class="tce-request-list" id="tce-request-list" aria-live="polite"></section>
           <p class="inbox-empty" id="tce-empty-state">Nenhuma solicitação de TCE na fila.</p>
         </section>
@@ -372,6 +373,6 @@
       <div class="dialog-actions"><button id="send-agreement-renewal" class="admin-button primary" type="submit">Confirmar e enviar e-mail</button></div>
     </form>
   </dialog>
-  <script type="module" src="assets/admin.js?v=20261203-9"></script>
+  <script type="module" src="assets/admin.js?v=20261203-10"></script>
 </body>
 </html>

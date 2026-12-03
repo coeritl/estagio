@@ -265,7 +265,8 @@ function hasIncompleteContact(record) {
 
 function renderOverview() {
   const activeRecords = records.filter(record => record.status === 'em_andamento');
-  const inbox = tceRequests.length + reportSubmissions.filter(report => report.status !== 'aceito').length;
+  const inbox = tceRequests.filter(request => !awaitingTceCorrection(request)).length
+    + reportSubmissions.filter(report => report.status !== 'aceito').length;
   const failures = emailNotifications.filter(item => item.status !== 'enviado').length;
   $('#inbox-count').textContent = inbox;
   $('#overview-inbox').textContent = inbox;
@@ -531,17 +532,30 @@ function protocolStatus(request) {
   return protocolStatuses.find(item => item.protocol === request.public_protocol) || null;
 }
 
+function awaitingTceCorrection(request) {
+  return protocolStatus(request)?.status === 'pendente_correcao';
+}
+
 function syncTceStatusFields() {
   $('#tce-document-url-field').hidden = $('#tce-public-status').value !== 'tce_gerado';
 }
 
 function renderTceRequests() {
   tceList.replaceChildren();
-  $('#tce-request-count').textContent = tceRequests.length;
+  const ready = tceRequests.filter(request => !awaitingTceCorrection(request));
+  const awaiting = tceRequests.filter(awaitingTceCorrection);
+  $('#tce-request-count').textContent = ready.length;
+  const correctionSummary = $('#tce-correction-summary');
+  correctionSummary.hidden = awaiting.length === 0;
+  correctionSummary.textContent = awaiting.length === 1
+    ? '1 solicitação aguarda correção do estudante.'
+    : `${awaiting.length} solicitações aguardam correção dos estudantes.`;
   $('#tce-empty-state').hidden = tceRequests.length > 0;
-  tceRequests.forEach(request => {
+  [...ready, ...awaiting].forEach(request => {
+    const waiting = awaitingTceCorrection(request);
     const card = document.createElement('article');
     card.className = 'tce-request-card';
+    card.classList.toggle('tce-awaiting-correction', waiting);
     card.dataset.id = request.id;
     const main = document.createElement('div');
     const tag = document.createElement('span');
@@ -555,12 +569,14 @@ function renderTceRequests() {
     received.textContent = `Protocolo ${requestProtocol(request)} · Recebido em ${new Date(request.created_at).toLocaleString('pt-BR')}`;
     const statusLine = document.createElement('span');
     statusLine.className = 'public-status-line';
-    statusLine.textContent = publicStatusLabels[protocolStatus(request)?.status] || 'Status público indisponível';
+    statusLine.textContent = waiting
+      ? 'Aguardando correção do estudante'
+      : publicStatusLabels[protocolStatus(request)?.status] || 'Status público indisponível';
     main.append(tag, title, summary, received, statusLine);
     const button = document.createElement('button');
-    button.className = 'admin-button primary';
+    button.className = waiting ? 'admin-button ghost' : 'admin-button primary';
     button.type = 'button';
-    button.textContent = 'Analisar solicitação';
+    button.textContent = waiting ? 'Ver solicitação' : 'Analisar solicitação';
     card.append(main, button);
     tceList.append(card);
   });
