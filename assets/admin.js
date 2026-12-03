@@ -590,7 +590,20 @@ function renderReportSubmissions() {
     summary.textContent = `${student.course || 'Curso não informado'} · Estágio ${student.internship_number || 'sem número'}`;
     const received = document.createElement('small');
     received.textContent = `Recebido em ${new Date(report.submitted_at).toLocaleString('pt-BR')}`;
-    info.append(tag, title, summary);
+    const badges = document.createElement('div');
+    badges.className = 'report-admin-badges';
+    badges.append(tag);
+    const driveFileId = report.drive_archived_at && /^[A-Za-z0-9_-]+$/.test(report.drive_file_id || '')
+      ? report.drive_file_id
+      : null;
+    if (driveFileId) {
+      const driveStatus = document.createElement('span');
+      driveStatus.className = 'status-pill report-status-aceito';
+      driveStatus.textContent = 'Salvo no Google Drive';
+      driveStatus.title = `Salvo em ${new Date(report.drive_archived_at).toLocaleString('pt-BR')}`;
+      badges.append(driveStatus);
+    }
+    info.append(badges, title, summary);
     heading.append(info, received);
     const details = document.createElement('div');
     details.className = 'report-admin-details';
@@ -606,10 +619,18 @@ function renderReportSubmissions() {
     if (report.admin_note) details.append(detailItem('Orientação enviada', report.admin_note));
     const actions = document.createElement('div');
     actions.className = 'report-admin-actions';
-    const download = document.createElement('button');
-    download.type = 'button';
-    download.className = 'admin-button primary report-download';
-    download.textContent = 'Baixar documento';
+    const download = document.createElement(driveFileId ? 'a' : 'button');
+    download.className = 'admin-button primary';
+    if (driveFileId) {
+      download.href = `https://drive.google.com/file/d/${driveFileId}/view`;
+      download.target = '_blank';
+      download.rel = 'noopener noreferrer';
+      download.textContent = 'Abrir no Google Drive';
+    } else {
+      download.type = 'button';
+      download.classList.add('report-download');
+      download.textContent = 'Baixar documento';
+    }
     const accepted = document.createElement('button');
     accepted.type = 'button';
     accepted.className = 'admin-button ghost report-accept';
@@ -1265,7 +1286,10 @@ reportList.addEventListener('click', async event => {
   }
   if (button.classList.contains('report-delete')) {
     const studentName = report.internships?.student_name || 'o estudante';
-    if (!confirm(`Apagar definitivamente o ${reportTypeLabels[report.document_type]} de ${studentName}?\n\nBaixe o documento antes de continuar. Esta ação libera espaço no armazenamento e não poderá ser desfeita.`)) return;
+    const archiveNote = report.drive_file_id && report.drive_archived_at
+      ? 'A cópia arquivada no Google Drive será mantida.'
+      : 'Baixe o PDF antes de continuar.';
+    if (!confirm(`Apagar o ${reportTypeLabels[report.document_type]} de ${studentName} do portal?\n\n${archiveNote} A exclusão do registro é definitiva.`)) return;
     button.disabled = true;
     button.textContent = 'Apagando…';
     const { error: storageError } = await supabase.storage.from('internship-reports').remove([report.storage_path]);
