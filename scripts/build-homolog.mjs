@@ -59,6 +59,7 @@ function redesignAdmin(html) {
 
 for (const page of pages) {
   let html = await readFile(join(root, page), 'utf8');
+  const theme = ['admin.html', 'coordenacao.html'].includes(page) ? 'homolog-staff' : 'homolog-public';
   html = html
     .replace(/\b(href|src)="\/?assets\//g, '$1="/assets/')
     .replace(/\bhref="\/?([a-z][a-z0-9-]*)(\.html)?([?#][^"]*)?"/g, (original, route, ext, suffix) =>
@@ -66,9 +67,9 @@ for (const page of pages) {
     .replaceAll('href="./"', 'href="/homolog/"')
     .replace(/<body([^>]*)>/i, (_, attributes) =>
       attributes.includes('class="')
-        ? '<body' + attributes.replace('class="', 'class="homolog-ui ') + '>'
-        : '<body class="homolog-ui"' + attributes + '>')
-    .replace('</head>', `${html.includes('name="robots"') ? '' : '<meta name="robots" content="noindex,nofollow">'}<link rel="stylesheet" href="/homolog/visual.css?v=2"></head>`);
+        ? '<body' + attributes.replace('class="', `class="homolog-ui ${theme} `) + '>'
+        : `<body class="homolog-ui ${theme}"${attributes}>`)
+    .replace('</head>', `${html.includes('name="robots"') ? '' : '<meta name="robots" content="noindex,nofollow">'}<link rel="stylesheet" href="/homolog/visual.css?v=3"></head>`);
   if (page === 'index.html') {
     html = html
       .replace(/<section class="hero">.*?<\/section>/s, publicHome)

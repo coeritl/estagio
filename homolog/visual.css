@@ -136,3 +136,19 @@
   .service-tiles { grid-template-columns: minmax(0,1fr); }
   .service-tiles a { min-height: 72px; }
 }
+.homolog-public {
+  --ink: #17291d;
+  --canvas: #f2f7f3;
+  --line: #cfdfd3;
+  --signal: #08783f;
+  --navy: #073d27;
+}
+.homolog-public .topbar { color: #e2f2e7; }
+.homolog-public .hero { background: linear-gradient(115deg,#073d27,#09633b); }
+.homolog-public .section-soft { background: #e7f2ea; }
+.homolog-public .service-tiles a>span { background: #e1f2e7; }
+.homolog-public .service-tiles a:hover { border-color: #529b6c; background: #f5fbf7; }
+.homolog-public .service-resources a { color: #145738; }
+.homolog-public .service-staff:hover,
+.homolog-public :is(.btn-green,.btn-primary,.nav-cta):hover { background: #075532; }
+.homolog-public :focus-visible { outline-color: #08783f; }
