@@ -579,10 +579,42 @@ function renderReportSubmissions() {
   const visibleReports = reportSubmissions.filter(report =>
     report.status !== 'aceito' || !archivedReportFileId(report)
   );
+  const previousGroups = new Map([...reportList.querySelectorAll('.report-student-group')]
+    .map(group => [group.dataset.internshipId, group.open]));
   reportList.replaceChildren();
   $('#report-count').textContent = visibleReports.length;
   $('#report-empty-state').hidden = visibleReports.length > 0;
-  visibleReports.forEach(report => {
+  const groups = new Map();
+  for (const report of visibleReports) {
+    const id = report.internship_id || report.id;
+    if (!groups.has(id)) groups.set(id, []);
+    groups.get(id).push(report);
+  }
+  const reportOrder = { parcial: 0, final: 1, avaliacao_supervisor: 2 };
+  for (const [id, reports] of groups) {
+    const student = reports[0].internships || {};
+    const group = document.createElement('details');
+    group.className = 'report-student-group';
+    group.dataset.internshipId = id;
+    group.open = previousGroups.get(id) ?? true;
+    const groupHeader = document.createElement('summary');
+    const name = document.createElement('strong');
+    name.textContent = student.student_name || 'Estudante';
+    const context = document.createElement('span');
+    const count = reports.length === 1 ? '1 documento' : `${reports.length} documentos`;
+    context.textContent = `${student.course || 'Curso não informado'} · Estágio ${student.internship_number || 'sem número'} · ${count}`;
+    groupHeader.append(name, context);
+    const groupReports = document.createElement('div');
+    groupReports.className = 'report-student-documents';
+    for (const report of reports.sort((a, b) => (reportOrder[a.document_type] ?? 3) - (reportOrder[b.document_type] ?? 3))) {
+      groupReports.append(renderReportCard(report));
+    }
+    group.append(groupHeader, groupReports);
+    reportList.append(group);
+  }
+}
+
+function renderReportCard(report) {
     const student = report.internships || {};
     const card = document.createElement('article');
     card.className = 'report-admin-card';
@@ -594,9 +626,7 @@ function renderReportSubmissions() {
     tag.className = `status-pill report-status-${report.status}`;
     tag.textContent = report.status === 'aceito' ? 'Conferido' : report.status === 'correcao_solicitada' ? 'Correção solicitada' : 'Novo';
     const title = document.createElement('h3');
-    title.textContent = `${reportTypeLabels[report.document_type] || 'Documento'} · ${student.student_name || 'Estudante'}`;
-    const summary = document.createElement('p');
-    summary.textContent = `${student.course || 'Curso não informado'} · Estágio ${student.internship_number || 'sem número'}`;
+    title.textContent = reportTypeLabels[report.document_type] || 'Documento';
     const received = document.createElement('small');
     received.textContent = `Recebido em ${new Date(report.submitted_at).toLocaleString('pt-BR')}`;
     const badges = document.createElement('div');
@@ -610,7 +640,7 @@ function renderReportSubmissions() {
       driveStatus.title = `Salvo em ${new Date(report.drive_archived_at).toLocaleString('pt-BR')}`;
       badges.append(driveStatus);
     }
-    info.append(badges, title, summary);
+    info.append(badges, title);
     heading.append(info, received);
     const details = document.createElement('div');
     details.className = 'report-admin-details';
@@ -653,9 +683,17 @@ function renderReportSubmissions() {
     remove.className = 'admin-button danger-outline report-delete';
     remove.textContent = 'Apagar documento';
     actions.append(download, accepted, correction, remove);
-    card.append(heading, details, actions);
-    reportList.append(card);
-  });
+    card.append(heading, details);
+    if (report.document_type === 'avaliacao_supervisor' && report.status !== 'aceito') {
+      const warning = document.createElement('p');
+      warning.className = 'report-completion-warning';
+      warning.id = `report-completion-warning-${report.id}`;
+      warning.textContent = 'Atenção: marcar esta avaliação como conferida conclui o estágio e dispara uma notificação ao estudante. Só marque quando o estágio estiver pronto para ser finalizado.';
+      accepted.setAttribute('aria-describedby', warning.id);
+      card.append(warning);
+    }
+    card.append(actions);
+    return card;
 }
 
 function openTceDialog(request) {
