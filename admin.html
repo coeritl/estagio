@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>Painel de Estágios | COERI</title>
   <link rel="stylesheet" href="assets/styles.css?v=20260720-1">
-  <link rel="stylesheet" href="assets/admin.css?v=20261203-11">
+  <link rel="stylesheet" href="assets/admin.css?v=20261203-12">
   <link rel="stylesheet" href="assets/agreements.css?v=20260723-2">
 </head>
 <body class="admin-body admin-production">
@@ -318,9 +318,9 @@
         <p class="form-message" id="autentique-message" role="alert"></p>
         <div class="status-actions"><button class="admin-button primary" id="send-to-autentique" type="button">Gerar e enviar pelo Autentique</button></div>
       </section>
-      <section class="process-box status-box">
-        <h3>Status público da solicitação</h3>
-        <p>O estudante verá somente o status, a observação e a data da atualização ao consultar o protocolo.</p>
+      <details class="process-box status-box tce-status-controls" id="tce-status-controls">
+        <summary><strong>Status público e correções</strong></summary>
+        <p>Use este espaço para atualizar o protocolo, solicitar correção ou informar um link de assinatura de um envio manual.</p>
         <div class="admin-form-grid">
           <label class="full">Status<select id="tce-public-status"><option value="recebido">Recebido pela COERI</option><option value="em_processamento">Em processamento pela COERI</option><option value="pendente_correcao">Pendente de correção</option><option value="tce_gerado">TCE gerado e encaminhado para assinaturas</option><option value="tce_negado">TCE negado — consulte a COERI</option></select></label>
           <label class="full" id="tce-public-note-field">Observações para o estudante<textarea id="tce-public-note" rows="3" maxlength="1000" placeholder="Informe o que deve ser corrigido ou complementado."></textarea></label>
@@ -328,7 +328,7 @@
         </div>
         <p class="form-message" id="tce-status-message" role="alert"></p>
         <div class="status-actions"><button class="admin-button ghost" id="save-tce-status" type="button">Salvar status e observação</button></div>
-      </section>
+      </details>
       <section class="process-box">
         <h3>Registrar no acompanhamento</h3>
         <p>Ao confirmar, os dados completos desta solicitação serão apagados. Permanecerão somente os dados necessários ao acompanhamento.</p>
@@ -373,6 +373,6 @@
       <div class="dialog-actions"><button id="send-agreement-renewal" class="admin-button primary" type="submit">Confirmar e enviar e-mail</button></div>
     </form>
   </dialog>
-  <script type="module" src="assets/admin.js?v=20261203-10"></script>
+  <script type="module" src="assets/admin.js?v=20261203-11"></script>
 </body>
 </html>

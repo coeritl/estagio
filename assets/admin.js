@@ -540,6 +540,11 @@ function syncTceStatusFields() {
   $('#tce-document-url-field').hidden = $('#tce-public-status').value !== 'tce_gerado';
 }
 
+function setTceStatusExpanded(expanded) {
+  const controls = $('#tce-status-controls');
+  if (controls) controls.open = expanded;
+}
+
 function renderTceRequests() {
   tceList.replaceChildren();
   const ready = tceRequests.filter(request => !awaitingTceCorrection(request));
@@ -729,6 +734,7 @@ function openTceDialog(request) {
   $('#tce-insurance-provider').value = request.insurance_provider || '';
   $('#tce-process-message').textContent = '';
   $('#tce-status-message').textContent = '';
+  setTceStatusExpanded(false);
   $('#autentique-message').textContent = '';
   $('#tce-pdf').value = '';
   const internal = request.request_type === 'interno';
@@ -838,7 +844,12 @@ $('#send-to-autentique').addEventListener('click', async () => {
       document_url: result.student_link || null
     });
     $('#generate-tce-button').textContent = 'Registrar no acompanhamento';
-    message.textContent = result.sandbox ? 'Teste criado com sucesso no Autentique. Confira os canais escolhidos.' : 'TCE criado e encaminhado aos signatários pelos canais escolhidos.';
+    const deliveryMessage = result.sandbox
+      ? 'Teste criado com sucesso no Autentique.'
+      : 'TCE criado e encaminhado aos signatários pelos canais escolhidos.';
+    message.textContent = result.student_link
+      ? `${deliveryMessage} O link do estudante foi preenchido automaticamente no protocolo.`
+      : `${deliveryMessage} O Autentique não retornou o link do estudante. Use “Status público e correções” para informar o link antes de registrar o estágio.`;
     button.textContent = 'Documento enviado';
   } catch (error) { message.textContent = error.message || 'Não foi possível enviar o TCE ao Autentique.'; }
   finally { button.disabled = false; }
@@ -1704,12 +1715,14 @@ tceProcessForm.addEventListener('submit', async event => {
     if (currentStatus) Object.assign(currentStatus, { status: 'tce_gerado', public_note: generatedTceNote, document_url: null });
     button.textContent = 'Confirmar TCE gerado';
     message.textContent = 'O estudante já verá “TCE gerado e encaminhado para assinaturas”. Informe agora o link do documento e clique em “Confirmar TCE gerado”.';
+    setTceStatusExpanded(true);
     $('#tce-document-url').focus();
     return;
   }
   const documentUrl = $('#tce-document-url').value.trim();
   if (!/^https:\/\//i.test(documentUrl)) {
     message.textContent = 'Informe o link completo do documento para assinatura.';
+    setTceStatusExpanded(true);
     $('#tce-document-url').focus();
     return;
   }

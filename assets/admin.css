@@ -201,3 +201,5 @@
   .admin-production .internship-list .deadline>small,
   .admin-production .internship-list .deadline>.sent-check{grid-column:1/-1}
 }
+.tce-status-controls>summary{cursor:pointer;color:var(--admin-green-dark)}
+.tce-status-controls>summary::marker{color:var(--admin-green)}
