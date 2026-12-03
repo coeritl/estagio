@@ -148,3 +148,11 @@
   .admin-workspace .overview-card .metric-icon{display:none}
   .admin-workspace .overview-card>span:not(.metric-icon){grid-column:1}
 }
+.admin-container{padding-top:clamp(.8rem,1.6vw,1.25rem)}
+.dashboard-heading{gap:.7rem;margin-bottom:.9rem}
+.dashboard-heading h1{margin:0 0 .2rem;font-size:clamp(1.5rem,2.5vw,2rem);line-height:1.12}
+.dashboard-heading p{font-size:.85rem}
+.dashboard-heading .new-internship-action{padding:.55rem .85rem;min-height:0}
+.admin-workspace .overview-intro{align-items:center;gap:.4rem;margin:0 0 .65rem}
+.admin-workspace .overview-intro h2{margin:0;font-size:clamp(1.15rem,1.8vw,1.45rem)}
+@media(min-width:601px){.dashboard-heading>div:first-child{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.75rem}}
