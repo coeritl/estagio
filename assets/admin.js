@@ -1470,6 +1470,15 @@ adminMenuToggle.addEventListener('click', () => {
   setAdminMenuExpanded(adminMenuToggle.getAttribute('aria-expanded') !== 'true');
 });
 
+const inboxButtons = document.querySelectorAll('[data-inbox-view]');
+inboxButtons.forEach(button => button.addEventListener('click', () => {
+  inboxButtons.forEach(option => {
+    const active = option === button;
+    option.setAttribute('aria-pressed', String(active));
+    document.getElementById(option.dataset.inboxView).hidden = !active;
+  });
+}));
+
 function activateAdminView(view) {
   $('#admin-agreements-view').hidden = view !== 'agreements';
   document.querySelectorAll('[data-admin-view]').forEach(tab => {
@@ -1480,8 +1489,7 @@ function activateAdminView(view) {
   });
   $('#overview-view').hidden = view !== 'overview';
   $('#tracking-view').hidden = view !== 'tracking';
-  $('#requests-view').hidden = view !== 'inbox';
-  $('#reports-view').hidden = view !== 'inbox';
+  $('#inbox-view').hidden = view !== 'inbox';
   $('#notifications-view').hidden = view !== 'automation';
   $('#records-tools-view').hidden = view !== 'records';
   $('#advisors-view').hidden = view !== 'records';

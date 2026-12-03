@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>Painel de Estágios | COERI</title>
   <link rel="stylesheet" href="assets/styles.css?v=20260720-1">
-  <link rel="stylesheet" href="assets/admin.css?v=20261203-7">
+  <link rel="stylesheet" href="assets/admin.css?v=20261203-8">
   <link rel="stylesheet" href="assets/agreements.css?v=20260723-2">
 </head>
 <body class="admin-body">
@@ -120,16 +120,21 @@
         <div class="empty-state" id="empty-state" hidden><div data-icon="clipboard" aria-hidden="true"></div><h2>Nenhum estágio encontrado</h2><p>Cadastre um estágio ou altere os filtros selecionados.</p></div>
         </div>
 
-        <section id="requests-view" hidden>
-          <div class="requests-intro"><div><span class="admin-kicker">Fila de entrada</span><h2>Solicitações de TCE</h2><p>Os dados completos permanecem nesta área restrita até o TCE ser gerado.</p></div><span class="list-count" id="tce-request-count">0</span></div>
+        <section id="inbox-view" aria-label="Caixa de entrada" hidden>
+        <nav class="inbox-switcher" aria-label="Filas da caixa de entrada">
+          <button type="button" data-inbox-view="requests-view" aria-controls="requests-view" aria-pressed="true">Solicitações de TCE <span class="list-count" id="tce-request-count">0</span></button>
+          <button type="button" data-inbox-view="reports-view" aria-controls="reports-view" aria-pressed="false">Relatórios <span class="list-count" id="report-count">0</span></button>
+        </nav>
+        <section id="requests-view" aria-label="Solicitações de TCE">
           <section class="tce-request-list" id="tce-request-list" aria-live="polite"></section>
-          <div class="empty-state" id="tce-empty-state"><div data-icon="check" aria-hidden="true"></div><h2>Nenhuma solicitação nova</h2><p>As próximas solicitações aparecerão aqui.</p></div>
+          <p class="inbox-empty" id="tce-empty-state">Nenhuma solicitação de TCE na fila.</p>
         </section>
 
-        <section id="reports-view" hidden>
-          <div class="requests-intro"><div><span class="admin-kicker">Documentos enviados</span><h2>Relatórios recebidos</h2><p>Ao marcar um relatório arquivado como conferido, o PDF sai desta lista e do Supabase. Consulte a cópia no Google Drive, na pasta do estudante.</p></div><span class="list-count" id="report-count">0</span></div>
+        <section id="reports-view" aria-label="Relatórios recebidos" hidden>
+          <p class="inbox-note">Ao conferir um relatório arquivado, o PDF sai desta lista e do Supabase. A cópia fica no Google Drive.</p>
           <section class="report-admin-list" id="report-admin-list" aria-live="polite"></section>
-          <div class="empty-state" id="report-empty-state"><div data-icon="file" aria-hidden="true"></div><h2>Nenhum relatório na lista</h2><p>Os próximos documentos enviados aparecerão aqui.</p></div>
+          <p class="inbox-empty" id="report-empty-state">Nenhum relatório na fila.</p>
+        </section>
         </section>
 
         <section id="notifications-view" hidden>
@@ -367,6 +372,6 @@
       <div class="dialog-actions"><button id="send-agreement-renewal" class="admin-button primary" type="submit">Confirmar e enviar e-mail</button></div>
     </form>
   </dialog>
-  <script type="module" src="assets/admin.js?v=20261203-8"></script>
+  <script type="module" src="assets/admin.js?v=20261203-9"></script>
 </body>
 </html>
