@@ -9,10 +9,17 @@
   <link rel="stylesheet" href="/assets/styles.css?v=20260720-1">
   <link rel="stylesheet" href="/assets/admin.css?v=20261203-10">
   <link rel="stylesheet" href="/assets/agreements.css?v=20260723-2">
-<link rel="stylesheet" href="/homolog/visual.css?v=1"></head>
+<link rel="stylesheet" href="/homolog/visual.css?v=2"></head>
 <body class="homolog-ui admin-body">
   <main id="admin-root">
+
     <section class="login-screen" id="login-screen">
+      <div class="homolog-login-guide">
+        <p>IFMS · Campus Três Lagoas</p>
+        <h2>Gestão de estágios</h2>
+        <p>Acompanhe solicitações de TCE, entregas de relatórios e notificações da COERI.</p>
+        <a href="/homolog/">Voltar ao portal de estágios</a>
+      </div>
       <div class="login-card">
         <a class="admin-brand" href="/homolog/" aria-label="Voltar ao portal de estágios"><img src="/assets/logo-ifms-tres-lagoas.png" alt="IFMS Campus Três Lagoas"></a>
         <span class="admin-kicker">Área restrita · COERI</span>
@@ -40,23 +47,23 @@
       </header>
 
       <div class="admin-container">
-        <div class="dashboard-heading"><div><h1>Painel da COERI</h1><p id="today-label"></p></div><div class="heading-actions"><button class="admin-button primary new-internship-action" id="new-internship-button" type="button">+ Novo estágio</button></div></div>
+
 
         <div class="admin-workspace">
         <aside class="admin-sidebar" aria-label="Navegação do painel">
         <button class="admin-menu-toggle admin-button ghost" id="admin-menu-toggle" type="button" aria-controls="admin-navigation" aria-expanded="false">Mais áreas do painel</button>
         <nav class="admin-tabs" id="admin-navigation" aria-label="Áreas do painel">
-          <button class="admin-tab active" type="button" data-admin-view="overview" aria-current="page"><span class="admin-tab-icon" data-icon="home" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Visão geral</strong><small>Indicadores e prioridades</small></span></button>
+          <span class="homolog-nav-label">Operação</span><button class="admin-tab active" type="button" data-admin-view="overview" aria-current="page"><span class="admin-tab-icon" data-icon="home" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Visão geral</strong><small>Indicadores e prioridades</small></span></button>
           <button class="admin-tab" type="button" data-admin-view="inbox"><span class="admin-tab-icon" data-icon="inbox" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Caixa de entrada</strong><small>TCEs e documentos</small></span><span class="admin-tab-count" id="inbox-count">0</span></button>
           <button class="admin-tab" type="button" data-admin-view="tracking"><span class="admin-tab-icon" data-icon="target" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Estágios ativos</strong><small>Prazos e acompanhamento</small></span></button>
           <button class="admin-tab" type="button" data-admin-view="automation"><span class="admin-tab-icon" data-icon="send" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Automações</strong><small>E-mails e ocorrências</small></span><span class="admin-tab-count" id="notification-count">0</span></button>
-          <button class="admin-tab" type="button" data-admin-view="records"><span class="admin-tab-icon" data-icon="plus" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Cadastros</strong><small>Dados e orientadores</small></span><span class="admin-tab-count" id="advisor-count">0</span></button>
+          <span class="homolog-nav-label">Administração</span><button class="admin-tab" type="button" data-admin-view="records"><span class="admin-tab-icon" data-icon="plus" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Cadastros</strong><small>Dados e orientadores</small></span><span class="admin-tab-count" id="advisor-count">0</span></button>
           <button class="admin-tab" type="button" data-admin-view="maintenance"><span class="admin-tab-icon" data-icon="settings" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Manutenção</strong><small>Saúde e consumo</small></span></button>
           <button class="admin-tab" type="button" data-admin-view="agreements"><span class="admin-tab-icon" data-icon="building" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Empresas conveniadas</strong><small>Convênios ativos e inativos</small></span></button>
         </nav>
         </aside>
 
-        <div class="admin-workspace-content" id="admin-workspace-content">
+        <div class="admin-workspace-content" id="admin-workspace-content"><div class="dashboard-heading"><div><h1>Painel da COERI</h1><p id="today-label"></p></div><div class="heading-actions"><button class="admin-button primary new-internship-action" id="new-internship-button" type="button">+ Novo estágio</button></div></div>
         <div class="dashboard-message" id="dashboard-message" role="alert" hidden></div>
         <aside class="notification-attention" id="notification-attention" hidden>
           <div role="status"><strong>E-mails precisam de atenção</strong><p id="notification-attention-summary"></p></div>

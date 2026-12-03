@@ -62,3 +62,77 @@
 .homolog-ui .overview-card .metric-icon { border-radius: 7px; }
 .homolog-ui .inbox-switcher button[aria-pressed="true"] { background: #dff3ef; color: #00574e; }
 .homolog-ui .report-student-group { border-radius: 10px; background: #eaf0f7; }
+
+.service-workspace { background: var(--canvas); padding: clamp(1.35rem,4vw,3.2rem) 0; }
+.service-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(235px, .43fr);
+  gap: 1.25rem;
+}
+.service-heading {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .15rem 1rem;
+  align-items: center;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.service-heading h1 { margin: 0; font-size: clamp(2rem,4vw,3.2rem); letter-spacing: -.045em; line-height: 1.1; }
+.service-heading p { grid-column: 1; margin: 0; color: #526378; }
+.service-staff { grid-column: 2; grid-row: 1 / span 2; color: #fff; background: var(--navy); padding: .65rem .9rem; border-radius: 7px; text-decoration: none; font-weight: 700; }
+.service-staff:hover { background: #284764; color: #fff; }
+.service-main h2,.service-resources h2 { margin: 0 0 .8rem; font-size: 1.15rem; }
+.service-tiles { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .7rem; }
+.service-tiles a {
+  display: grid;
+  grid-template-columns: 36px minmax(0,1fr);
+  gap: .2rem .7rem;
+  align-content: center;
+  min-height: 98px;
+  padding: .85rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+}
+.service-tiles a:hover { border-color: #5d9c94; background: #f8fcfb; }
+.service-tiles a > span { grid-row: 1 / span 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 7px; background: #e3f2ee; color: var(--signal); }
+.service-tiles small { color: #526378; font-size: .85rem; }
+.service-resources { padding: .95rem 1rem; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+.service-resources a { display: block; padding: .42rem 0; border-top: 1px solid var(--line); color: #234563; font-size: .94rem; text-decoration: none; }
+.service-resources a:hover { text-decoration: underline; }
+.homolog-ui .login-screen { grid-template-columns: minmax(240px, 430px) minmax(320px, 460px); justify-content: center; gap: clamp(2rem, 7vw, 6rem); }
+.homolog-login-guide { color: #fff; }
+.homolog-login-guide h2 { margin: .45rem 0; font-size: clamp(2rem, 5vw, 4rem); line-height: 1.05; letter-spacing: -.045em; }
+.homolog-login-guide p { color: #ccdbec; }
+.homolog-login-guide a { color: #fff; }
+.homolog-ui .admin-workspace { grid-template-columns: 200px minmax(0,1fr); gap: 1.1rem; }
+.homolog-ui .admin-sidebar .admin-tabs { padding: .65rem .55rem; }
+.homolog-nav-label { margin: .35rem .5rem .15rem; color: #d2dff0; font-size: .78rem; font-weight: 750; }
+.homolog-nav-label:not(:first-child) { margin-top: .75rem; border-top: 1px solid #ffffff2a; padding-top: .65rem; }
+.homolog-ui .dashboard-heading { border: 1px solid var(--line); border-radius: 9px; background: #fff; padding: .65rem .8rem; }
+.homolog-ui .admin-workspace .overview-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55rem; }
+.homolog-ui .admin-workspace .overview-card { border-top-width: 1px; border-left: 3px solid #218477; padding: .65rem .75rem; }
+.homolog-ui .admin-workspace .overview-card.danger { border-left-color: #be2634; }
+.homolog-ui .admin-workspace .overview-card.warning { border-left-color: #bd841b; }
+.homolog-ui .admin-workspace .overview-card.academic { border-left-color: #7357b7; }
+.homolog-ui .admin-workspace .overview-card em { display: none; }
+.homolog-ui .admin-workspace .overview-card strong { font-size: 1.45rem; }
+@media(max-width: 960px) {
+  .homolog-ui .admin-workspace { grid-template-columns: minmax(0,1fr); }
+  .homolog-nav-label { display: none; }
+  .homolog-ui .login-screen { grid-template-columns: minmax(0, 460px); gap: 1rem; align-content: center; }
+  .homolog-login-guide h2 { font-size: 1.75rem; }
+}
+@media(max-width: 700px) {
+  .service-layout { grid-template-columns: minmax(0,1fr); }
+  .homolog-ui .admin-workspace .overview-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width: 480px) {
+  .service-heading { grid-template-columns: minmax(0,1fr); }
+  .service-staff { grid-column: 1; grid-row: auto; justify-self: start; margin-top: .55rem; }
+  .service-tiles { grid-template-columns: minmax(0,1fr); }
+  .service-tiles a { min-height: 72px; }
+}
