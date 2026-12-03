@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Enviar relatórios de estágio | COERI</title>
   <link rel="stylesheet" href="assets/styles.css?v=20261002-3">
-  <link rel="stylesheet" href="assets/report-upload.css?v=20260812-1">
+  <link rel="stylesheet" href="assets/report-upload.css?v=20261203-1">
 </head>
 <body>
 <div class="topbar"><div class="container"><span>IFMS Campus Três Lagoas · COERI</span><a href="mailto:coeri.tl@ifms.edu.br">coeri.tl@ifms.edu.br</a></div></div>
@@ -42,6 +42,8 @@
         </section>
         <label class="consent-check"><input type="checkbox" required><span>Declaro que os documentos enviados correspondem ao meu estágio e autorizo seu tratamento pela COERI para conferência e registro acadêmico.</span></label>
         <div id="report-turnstile"></div>
+        <p id="report-captcha-hint" class="report-captcha-hint"><strong>Antes de enviar, espere a confirmação verde do CAPTCHA.</strong> Se a verificação pedir uma ação, conclua-a e aguarde a confirmação.</p>
+        <progress id="report-upload-progress" class="report-upload-progress" aria-label="Envio de documentos em andamento" hidden></progress>
         <p id="report-upload-message" class="form-message" role="alert"></p>
         <button class="btn btn-green report-submit" type="submit">Enviar documentos</button>
         <p class="privacy">Os arquivos serão armazenados em área privada e poderão ser acessados somente pela COERI. Em caso de problema, escreva para <a href="mailto:coeri.tl@ifms.edu.br">coeri.tl@ifms.edu.br</a>.</p>
@@ -53,6 +55,6 @@
 <script src="assets/main.js"></script>
 <script src="assets/supabase-config.js?v=20260720-3"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
-<script type="module" src="assets/report-upload.js?v=20260925-1"></script>
+<script type="module" src="assets/report-upload.js?v=20261203-1"></script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 const form = document.querySelector('#report-upload-form');
 const message = document.querySelector('#report-upload-message');
+const progress = document.querySelector('#report-upload-progress');
 const cpfInput = document.querySelector('#report-cpf');
 const whatsappInput = document.querySelector('#report-whatsapp');
 const config = window.SUPABASE_CONFIG || {};
@@ -116,6 +117,7 @@ const captchaTimer = coordinationMode ? null : setInterval(() => {
 async function initializeCoordinationMode() {
   if (!coordinationMode) return;
   document.querySelector('#report-turnstile').hidden = true;
+  document.querySelector('#report-captcha-hint').hidden = true;
   const client = await getStorageClient();
   const { data } = await client.auth.getSession();
   const notice = document.createElement('div');
@@ -161,12 +163,13 @@ form.addEventListener('submit', async event => {
     return;
   }
   if (!coordinationMode && !captchaToken) {
-    message.textContent = 'Confirme o CAPTCHA antes de enviar. Se não conseguir, escreva para coeri.tl@ifms.edu.br.';
+    message.textContent = 'Aguarde a confirmação verde do CAPTCHA antes de enviar. Se não conseguir, escreva para coeri.tl@ifms.edu.br.';
     return;
   }
   const button = form.querySelector('[type=submit]');
   button.disabled = true;
   button.textContent = 'Enviando…';
+  progress.hidden = false;
   message.textContent = 'Aguarde enquanto os documentos são enviados.';
   let uploadSession = '';
   let finalizing = false;
@@ -214,6 +217,7 @@ form.addEventListener('submit', async event => {
       ? 'A conexão foi interrompida durante a transferência. Os documentos não foram registrados. Mantenha esta página aberta, confira sua conexão e tente novamente. Se o problema persistir, escreva para coeri.tl@ifms.edu.br.'
       : error.message || 'Não foi possível concluir o envio. Tente novamente ou escreva para coeri.tl@ifms.edu.br.';
   } finally {
+    progress.hidden = true;
     button.disabled = false;
     button.textContent = 'Enviar documentos';
     if (!coordinationMode) window.turnstile?.reset(widgetId);
