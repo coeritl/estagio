@@ -570,10 +570,13 @@ function formatFileSize(bytes) {
 }
 
 function renderReportSubmissions() {
+  const visibleReports = reportSubmissions.filter(report =>
+    report.status !== 'aceito' || !report.drive_file_id || !report.drive_archived_at
+  );
   reportList.replaceChildren();
-  $('#report-count').textContent = reportSubmissions.length;
-  $('#report-empty-state').hidden = reportSubmissions.length > 0;
-  reportSubmissions.forEach(report => {
+  $('#report-count').textContent = visibleReports.length;
+  $('#report-empty-state').hidden = visibleReports.length > 0;
+  visibleReports.forEach(report => {
     const student = report.internships || {};
     const card = document.createElement('article');
     card.className = 'report-admin-card';
