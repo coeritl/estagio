@@ -1301,6 +1301,11 @@ reportList.addEventListener('click', async event => {
   }
   if (button.classList.contains('report-accept')) {
     button.disabled = true;
+    const setProgress = text => {
+      button.textContent = text;
+      button.setAttribute('aria-busy', 'true');
+    };
+    try {
     if (report.document_type === 'avaliacao_supervisor') {
       const studentName = report.internships?.student_name || 'o estudante';
       const hasUnarchivedReport = reportSubmissions.some(item =>
@@ -1315,6 +1320,7 @@ reportList.addEventListener('click', async event => {
         button.disabled = false;
         return;
       }
+      setProgress('Concluindo estágio…');
       const { data: result, error } = await supabase.functions.invoke('manage-email-notification', {
         body: { action: 'complete_internship', report_id: report.id }
       });
@@ -1323,7 +1329,9 @@ reportList.addEventListener('click', async event => {
         alert('Não foi possível conferir a avaliação e concluir o estágio. Tente novamente.');
         return;
       }
-      await loadRecords();
+      reportSubmissions = reportSubmissions.filter(item => item.internship_id !== report.internship_id);
+      renderReportSubmissions();
+      loadRecords().catch(error => console.error('Atualização do painel após conclusão:', error));
       const completionNotice = result.sent
         ? `A avaliação foi conferida, o estágio de ${studentName} foi concluído e a notificação foi enviada.`
         : `A avaliação foi conferida e o estágio de ${studentName} foi concluído. O e-mail ficou pendente na Central de notificações.`;
@@ -1334,6 +1342,7 @@ reportList.addEventListener('click', async event => {
     }
     const driveFileId = archivedReportFileId(report);
     if (driveFileId) {
+      setProgress('Liberando espaço…');
       const { error: cleanupError } = await supabase.storage.from('internship-reports').remove([report.storage_path]);
       if (cleanupError) {
         button.disabled = false;
@@ -1341,9 +1350,28 @@ reportList.addEventListener('click', async event => {
         return;
       }
     }
-    const { error } = await supabase.from('internship_report_submissions').update({ status: 'aceito', reviewed_at: new Date().toISOString() }).eq('id', report.id);
-    if (error) { button.disabled = false; alert('Não foi possível atualizar o documento.'); return; }
-    await loadRecords();
+    setProgress('Registrando conferência…');
+    const reviewedAt = new Date().toISOString();
+    const { data, error } = await supabase.from('internship_report_submissions')
+      .update({ status: 'aceito', reviewed_at: reviewedAt }).eq('id', report.id)
+      .select('id,status,reviewed_at').single();
+    if (error || data?.status !== 'aceito') {
+      alert('Não foi possível confirmar a atualização do documento. Tente novamente.');
+      return;
+    }
+    Object.assign(report, data);
+    renderReportSubmissions();
+    renderOverview();
+    } catch (error) {
+      console.error('Conferência de relatório:', error);
+      alert('Não foi possível concluir a conferência agora. Confira a lista antes de tentar novamente.');
+    } finally {
+      if (button.isConnected) {
+        button.disabled = false;
+        button.textContent = 'Marcar como conferido';
+        button.removeAttribute('aria-busy');
+      }
+    }
     return;
   }
   if (button.classList.contains('report-delete')) {
