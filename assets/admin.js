@@ -1460,9 +1460,24 @@ notificationList.addEventListener('click', async event => {
   await loadRecords();
 });
 
+const adminMenuToggle = $('#admin-menu-toggle');
+function setAdminMenuExpanded(expanded) {
+  adminMenuToggle.setAttribute('aria-expanded', String(expanded));
+  adminMenuToggle.textContent = expanded ? 'Recolher menu' : 'Mais áreas do painel';
+  $('#admin-navigation').classList.toggle('is-expanded', expanded);
+}
+adminMenuToggle.addEventListener('click', () => {
+  setAdminMenuExpanded(adminMenuToggle.getAttribute('aria-expanded') !== 'true');
+});
+
 function activateAdminView(view) {
   $('#admin-agreements-view').hidden = view !== 'agreements';
-  document.querySelectorAll('[data-admin-view]').forEach(tab => tab.classList.toggle('active', tab.dataset.adminView === view));
+  document.querySelectorAll('[data-admin-view]').forEach(tab => {
+    const active = tab.dataset.adminView === view;
+    tab.classList.toggle('active', active);
+    if (active) tab.setAttribute('aria-current', 'page');
+    else tab.removeAttribute('aria-current');
+  });
   $('#overview-view').hidden = view !== 'overview';
   $('#tracking-view').hidden = view !== 'tracking';
   $('#requests-view').hidden = view !== 'inbox';
@@ -1474,7 +1489,8 @@ function activateAdminView(view) {
   $('#maintenance-view').hidden = view !== 'maintenance';
   if (view === 'maintenance') loadMaintenanceMetrics();
   if (view === 'records') loadCoordinationUsers();
-  document.querySelector('.admin-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setAdminMenuExpanded(false);
+  $('#admin-workspace-content').scrollIntoView({ block: 'start' });
 }
 
 function agreementDaysRemaining(item) {

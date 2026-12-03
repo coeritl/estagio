@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>Painel de Estágios | COERI</title>
   <link rel="stylesheet" href="assets/styles.css?v=20260720-1">
-  <link rel="stylesheet" href="assets/admin.css?v=20261203-3">
+  <link rel="stylesheet" href="assets/admin.css?v=20261203-4">
   <link rel="stylesheet" href="assets/agreements.css?v=20260723-2">
 </head>
 <body class="admin-body">
@@ -41,8 +41,11 @@
       <div class="admin-container">
         <div class="dashboard-heading"><div><span class="admin-kicker">Central de trabalho</span><h1>Painel da COERI</h1><p id="today-label"></p></div><div class="heading-actions"><button class="admin-button primary new-internship-action" id="new-internship-button" type="button">+ Novo estágio</button></div></div>
 
-        <nav class="admin-tabs" aria-label="Áreas do painel">
-          <button class="admin-tab active" type="button" data-admin-view="overview"><span class="admin-tab-icon" data-icon="home" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Visão geral</strong><small>Indicadores e prioridades</small></span></button>
+        <div class="admin-workspace">
+        <aside class="admin-sidebar" aria-label="Navegação do painel">
+        <button class="admin-menu-toggle admin-button ghost" id="admin-menu-toggle" type="button" aria-controls="admin-navigation" aria-expanded="false">Mais áreas do painel</button>
+        <nav class="admin-tabs" id="admin-navigation" aria-label="Áreas do painel">
+          <button class="admin-tab active" type="button" data-admin-view="overview" aria-current="page"><span class="admin-tab-icon" data-icon="home" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Visão geral</strong><small>Indicadores e prioridades</small></span></button>
           <button class="admin-tab" type="button" data-admin-view="inbox"><span class="admin-tab-icon" data-icon="inbox" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Caixa de entrada</strong><small>TCEs e documentos</small></span><span class="admin-tab-count" id="inbox-count">0</span></button>
           <button class="admin-tab" type="button" data-admin-view="tracking"><span class="admin-tab-icon" data-icon="target" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Estágios ativos</strong><small>Prazos e acompanhamento</small></span></button>
           <button class="admin-tab" type="button" data-admin-view="automation"><span class="admin-tab-icon" data-icon="send" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Automações</strong><small>E-mails e ocorrências</small></span><span class="admin-tab-count" id="notification-count">0</span></button>
@@ -50,7 +53,9 @@
           <button class="admin-tab" type="button" data-admin-view="maintenance"><span class="admin-tab-icon" data-icon="settings" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Manutenção</strong><small>Saúde e consumo</small></span></button>
           <button class="admin-tab" type="button" data-admin-view="agreements"><span class="admin-tab-icon" data-icon="building" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Empresas conveniadas</strong><small>Convênios ativos e inativos</small></span></button>
         </nav>
+        </aside>
 
+        <div class="admin-workspace-content" id="admin-workspace-content">
         <div class="dashboard-message" id="dashboard-message" role="alert" hidden></div>
         <aside class="notification-attention" id="notification-attention" hidden>
           <div role="status"><strong>E-mails precisam de atenção</strong><p id="notification-attention-summary"></p></div>
@@ -182,6 +187,8 @@
           <div class="maintenance-official"><div><h3>Consumo mensal oficial</h3><p>Tráfego, chamadas das funções e demais métricas são contabilizados pela organização. Consulte o painel oficial para os valores exatos do ciclo atual.</p><ul><li>Banco de dados gratuito: 500 MB por projeto.</li><li>Tráfego incluído: 5 GB por organização.</li><li>Funções: 500.000 chamadas por ciclo.</li></ul></div><div class="maintenance-links"><a class="admin-button primary" href="https://supabase.com/dashboard/org/nqniatcuapxgdyhiwtlz/usage" target="_blank" rel="noopener">Abrir consumo no Supabase ↗</a><a class="admin-button ghost" href="https://supabase.com/dashboard/project/ztppjygemmejgnovijgy" target="_blank" rel="noopener">Abrir projeto ↗</a><a href="https://supabase.com/docs/guides/platform/billing-on-supabase" target="_blank" rel="noopener">Consultar limites oficiais ↗</a></div></div>
           <p class="maintenance-updated" id="maintenance-updated"></p>
         </section>
+        </div>
+        </div>
       </div>
     </section>
   </main>
@@ -360,6 +367,6 @@
       <div class="dialog-actions"><button id="send-agreement-renewal" class="admin-button primary" type="submit">Confirmar e enviar e-mail</button></div>
     </form>
   </dialog>
-  <script type="module" src="assets/admin.js?v=20261203-7"></script>
+  <script type="module" src="assets/admin.js?v=20261203-8"></script>
 </body>
 </html>
