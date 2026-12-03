@@ -569,9 +569,15 @@ function formatFileSize(bytes) {
   return Number(bytes) < 1048576 ? `${Math.ceil(Number(bytes) / 1024)} KB` : `${(Number(bytes) / 1048576).toFixed(1)} MB`;
 }
 
+function archivedReportFileId(report) {
+  return report.drive_archived_at && /^[A-Za-z0-9_-]+$/.test(report.drive_file_id || '')
+    ? report.drive_file_id
+    : null;
+}
+
 function renderReportSubmissions() {
   const visibleReports = reportSubmissions.filter(report =>
-    report.status !== 'aceito' || !report.drive_file_id || !report.drive_archived_at
+    report.status !== 'aceito' || !archivedReportFileId(report)
   );
   reportList.replaceChildren();
   $('#report-count').textContent = visibleReports.length;
@@ -596,9 +602,7 @@ function renderReportSubmissions() {
     const badges = document.createElement('div');
     badges.className = 'report-admin-badges';
     badges.append(tag);
-    const driveFileId = report.drive_archived_at && /^[A-Za-z0-9_-]+$/.test(report.drive_file_id || '')
-      ? report.drive_file_id
-      : null;
+    const driveFileId = archivedReportFileId(report);
     if (driveFileId) {
       const driveStatus = document.createElement('span');
       driveStatus.className = 'status-pill report-status-aceito';
@@ -1261,7 +1265,15 @@ reportList.addEventListener('click', async event => {
     button.disabled = true;
     if (report.document_type === 'avaliacao_supervisor') {
       const studentName = report.internships?.student_name || 'o estudante';
-      if (!confirm(`Ao marcar a avaliação do supervisor como conferida, o estágio de ${studentName} será concluído e removido do acompanhamento. Todos os documentos enviados desse estágio também serão apagados.\n\nBaixe os arquivos necessários antes de continuar. Deseja concluir o estágio?`)) {
+      const hasUnarchivedReport = reportSubmissions.some(item =>
+        item.internship_id === report.internship_id && !archivedReportFileId(item)
+      );
+      if (hasUnarchivedReport) {
+        button.disabled = false;
+        alert('A avaliação encerra o estágio e remove os PDFs do Supabase. Confirme o arquivamento no Drive de todos os documentos deste estágio antes de concluir.');
+        return;
+      }
+      if (!confirm(`Ao marcar a avaliação como conferida, o estágio de ${studentName} será concluído e os PDFs serão removidos do Supabase. Os arquivos continuarão no Google Drive. Deseja concluir o estágio?`)) {
         button.disabled = false;
         return;
       }
@@ -1281,6 +1293,15 @@ reportList.addEventListener('click', async event => {
         ? `${completionNotice}\n\nAtenção: os registros foram concluídos, mas alguns PDFs não puderam ser removidos do armazenamento. Consulte os logs da função manage-email-notification antes de encerrar a conferência.`
         : completionNotice);
       return;
+    }
+    const driveFileId = archivedReportFileId(report);
+    if (driveFileId) {
+      const { error: cleanupError } = await supabase.storage.from('internship-reports').remove([report.storage_path]);
+      if (cleanupError) {
+        button.disabled = false;
+        alert('A cópia está no Drive, mas o Supabase não confirmou a remoção do PDF. Tente marcar como conferido novamente.');
+        return;
+      }
     }
     const { error } = await supabase.from('internship_report_submissions').update({ status: 'aceito', reviewed_at: new Date().toISOString() }).eq('id', report.id);
     if (error) { button.disabled = false; alert('Não foi possível atualizar o documento.'); return; }
