@@ -1,0 +1,13 @@
+.coeri-help-section{padding-block:1.5rem}
+.coeri-help{padding:clamp(1rem,3vw,1.8rem);background:#fff;border:1px solid #caddd0;border-radius:16px}
+.coeri-help h2,.coeri-help h3{margin:0;color:#073d27}
+.coeri-help p{margin:.4rem 0 .75rem}
+.coeri-help form label{display:block;font-weight:700;margin-bottom:.25rem}
+.coeri-help-input,.coeri-help-examples,.coeri-help-links{display:flex;flex-wrap:wrap;gap:.5rem}
+.coeri-help-input input{flex:1 1 16rem;min-width:0;padding:.7rem .8rem;border:1px solid #91ae9a;border-radius:8px;font:inherit}
+.coeri-help-examples{margin-top:.65rem}
+.coeri-help-examples button{border:1px solid #caddd0;border-radius:6px;background:#edf6ef;color:#075532;padding:.35rem .55rem;text-align:left;cursor:pointer;font:inherit}
+.coeri-help-result{margin-top:.8rem;padding:.8rem 1rem;border-left:4px solid #08783f;background:#f0f7f2}
+.coeri-help-result article+article{margin-top:.9rem;padding-top:.9rem;border-top:1px solid #caddd0}
+.coeri-help-links a{font-weight:700;color:#075532}
+.coeri-help .coeri-help-announcement{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

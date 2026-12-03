@@ -9,17 +9,10 @@
   <link rel="stylesheet" href="/assets/styles.css?v=20260720-1">
   <link rel="stylesheet" href="/assets/admin.css?v=20261203-10">
   <link rel="stylesheet" href="/assets/agreements.css?v=20260723-2">
-<link rel="stylesheet" href="/homolog/visual.css?v=4"></head>
-<body class="homolog-ui homolog-staff admin-body">
+</head>
+<body class="admin-body">
   <main id="admin-root">
-
     <section class="login-screen" id="login-screen">
-      <div class="homolog-login-guide">
-        <p>IFMS · Campus Três Lagoas</p>
-        <h2>Gestão de estágios</h2>
-        <p>Acompanhe solicitações de TCE, entregas de relatórios e notificações da COERI.</p>
-        <a href="/homolog/">Voltar ao portal de estágios</a>
-      </div>
       <div class="login-card">
         <a class="admin-brand" href="/homolog/" aria-label="Voltar ao portal de estágios"><img src="/assets/logo-ifms-tres-lagoas.png" alt="IFMS Campus Três Lagoas"></a>
         <span class="admin-kicker">Área restrita · COERI</span>
@@ -47,23 +40,23 @@
       </header>
 
       <div class="admin-container">
-
+        <div class="dashboard-heading"><div><h1>Painel da COERI</h1><p id="today-label"></p></div><div class="heading-actions"><button class="admin-button primary new-internship-action" id="new-internship-button" type="button">+ Novo estágio</button></div></div>
 
         <div class="admin-workspace">
         <aside class="admin-sidebar" aria-label="Navegação do painel">
         <button class="admin-menu-toggle admin-button ghost" id="admin-menu-toggle" type="button" aria-controls="admin-navigation" aria-expanded="false">Mais áreas do painel</button>
         <nav class="admin-tabs" id="admin-navigation" aria-label="Áreas do painel">
-          <span class="homolog-nav-label">Operação</span><button class="admin-tab active" type="button" data-admin-view="overview" aria-current="page"><span class="admin-tab-icon" data-icon="home" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Visão geral</strong><small>Indicadores e prioridades</small></span></button>
+          <button class="admin-tab active" type="button" data-admin-view="overview" aria-current="page"><span class="admin-tab-icon" data-icon="home" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Visão geral</strong><small>Indicadores e prioridades</small></span></button>
           <button class="admin-tab" type="button" data-admin-view="inbox"><span class="admin-tab-icon" data-icon="inbox" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Caixa de entrada</strong><small>TCEs e documentos</small></span><span class="admin-tab-count" id="inbox-count">0</span></button>
           <button class="admin-tab" type="button" data-admin-view="tracking"><span class="admin-tab-icon" data-icon="target" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Estágios ativos</strong><small>Prazos e acompanhamento</small></span></button>
           <button class="admin-tab" type="button" data-admin-view="automation"><span class="admin-tab-icon" data-icon="send" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Automações</strong><small>E-mails e ocorrências</small></span><span class="admin-tab-count" id="notification-count">0</span></button>
-          <span class="homolog-nav-label">Administração</span><button class="admin-tab" type="button" data-admin-view="records"><span class="admin-tab-icon" data-icon="plus" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Cadastros</strong><small>Dados e orientadores</small></span><span class="admin-tab-count" id="advisor-count">0</span></button>
+          <button class="admin-tab" type="button" data-admin-view="records"><span class="admin-tab-icon" data-icon="plus" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Cadastros</strong><small>Dados e orientadores</small></span><span class="admin-tab-count" id="advisor-count">0</span></button>
           <button class="admin-tab" type="button" data-admin-view="maintenance"><span class="admin-tab-icon" data-icon="settings" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Manutenção</strong><small>Saúde e consumo</small></span></button>
           <button class="admin-tab" type="button" data-admin-view="agreements"><span class="admin-tab-icon" data-icon="building" aria-hidden="true"></span><span class="admin-tab-copy"><strong>Empresas conveniadas</strong><small>Convênios ativos e inativos</small></span></button>
         </nav>
         </aside>
 
-        <div class="admin-workspace-content" id="admin-workspace-content"><div class="dashboard-heading"><div><h1>Painel da COERI</h1><p id="today-label"></p></div><div class="heading-actions"><button class="admin-button primary new-internship-action" id="new-internship-button" type="button">+ Novo estágio</button></div></div>
+        <div class="admin-workspace-content" id="admin-workspace-content">
         <div class="dashboard-message" id="dashboard-message" role="alert" hidden></div>
         <aside class="notification-attention" id="notification-attention" hidden>
           <div role="status"><strong>E-mails precisam de atenção</strong><p id="notification-attention-summary"></p></div>
@@ -72,20 +65,14 @@
 
         <section id="overview-view" class="executive-dashboard">
           <header class="overview-intro"><h2>Visão geral</h2><span class="overview-updated" id="overview-updated">Atualizado agora</span></header>
-          <div class="homolog-overview-work">
-        <section class="homolog-queue" aria-labelledby="homolog-queue-title">
-          <h3 id="homolog-queue-title">Demandas do dia</h3>
-          <button class="overview-card attention" type="button" data-open-view="inbox"><span class="metric-icon" data-icon="inbox" aria-hidden="true"></span><span>Caixa de entrada</span><strong id="overview-inbox">0</strong><small>TCEs e documentos para analisar</small><em>Ver solicitações →</em></button>
-<button class="overview-card danger" type="button" data-open-view="tracking"><span class="metric-icon" data-icon="alert" aria-hidden="true"></span><span>Prazos atingidos</span><strong id="overview-due">0</strong><small>Acompanhamentos que exigem providência</small><em>Revisar prazos →</em></button>
-<button class="overview-card warning" type="button" data-open-view="automation"><span class="metric-icon" data-icon="mail" aria-hidden="true"></span><span>E-mails com falha ou pendentes</span><strong id="overview-notification-failures">0</strong><small>Mensagens para verificar ou reenviar</small><em>Ver automações →</em></button>
-        </section>
-        <section class="homolog-metrics" aria-labelledby="homolog-metrics-title">
-          <h3 id="homolog-metrics-title">Acompanhamento</h3>
-          <button class="overview-card" type="button" data-open-view="tracking"><span class="metric-icon" data-icon="target" aria-hidden="true"></span><span>Estágios ativos</span><strong id="overview-active">0</strong><small>Acompanhamentos em curso</small><em>Abrir acompanhamento →</em></button>
-<button class="overview-card academic" type="button" data-open-view="tracking"><span class="metric-icon" data-icon="check" aria-hidden="true"></span><span>Finalizados no acadêmico</span><strong id="overview-finalized">0</strong><small>Aguardando conferência ou encerramento</small><em>Conferir registros →</em></button>
-<button class="overview-card warning" type="button" data-open-view="tracking"><span class="metric-icon" data-icon="userAlert" aria-hidden="true"></span><span>Cadastros incompletos</span><strong id="overview-incomplete">0</strong><small>Sem CPF, e-mail ou sexo</small><em>Completar cadastros →</em></button>
-        </section>
-      </div>
+          <div class="overview-grid" aria-label="Indicadores principais">
+            <button class="overview-card attention" type="button" data-open-view="inbox"><span class="metric-icon" data-icon="inbox" aria-hidden="true"></span><span>Caixa de entrada</span><strong id="overview-inbox">0</strong><small>TCEs e documentos para analisar</small><em>Ver solicitações →</em></button>
+            <button class="overview-card danger" type="button" data-open-view="tracking"><span class="metric-icon" data-icon="alert" aria-hidden="true"></span><span>Prazos atingidos</span><strong id="overview-due">0</strong><small>Acompanhamentos que exigem providência</small><em>Revisar prazos →</em></button>
+            <button class="overview-card academic" type="button" data-open-view="tracking"><span class="metric-icon" data-icon="check" aria-hidden="true"></span><span>Finalizados no acadêmico</span><strong id="overview-finalized">0</strong><small>Aguardando conferência ou encerramento</small><em>Conferir registros →</em></button>
+            <button class="overview-card" type="button" data-open-view="tracking"><span class="metric-icon" data-icon="target" aria-hidden="true"></span><span>Estágios ativos</span><strong id="overview-active">0</strong><small>Acompanhamentos em curso</small><em>Abrir acompanhamento →</em></button>
+            <button class="overview-card warning" type="button" data-open-view="tracking"><span class="metric-icon" data-icon="userAlert" aria-hidden="true"></span><span>Cadastros incompletos</span><strong id="overview-incomplete">0</strong><small>Sem CPF, e-mail ou sexo</small><em>Completar cadastros →</em></button>
+            <button class="overview-card warning" type="button" data-open-view="automation"><span class="metric-icon" data-icon="mail" aria-hidden="true"></span><span>E-mails com falha ou pendentes</span><strong id="overview-notification-failures">0</strong><small>Mensagens para verificar ou reenviar</small><em>Ver automações →</em></button>
+          </div>
 
           <div class="overview-charts">
             <section class="dashboard-chart status-chart-card"><div class="chart-heading"><div><span class="admin-kicker">Panorama</span><h3>Situação dos acompanhamentos</h3></div><button type="button" data-open-view="tracking">Ver todos</button></div><div class="status-chart-content"><div class="donut-chart" id="overview-status-chart" role="img" aria-label="Distribuição da situação dos estágios"><div><strong id="overview-chart-total">0</strong><span>ativos</span></div></div><div class="chart-legend" id="overview-status-legend"></div></div></section>
