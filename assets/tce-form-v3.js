@@ -314,6 +314,7 @@ async function initializeForm() {
     notice.append(title, copy);
     form.prepend(notice);
     $('#turnstile-widget').hidden = true;
+    $('#tce-captcha-hint').hidden = true;
   }
   if (previewMode) {
     const notice = document.createElement('div');
@@ -461,7 +462,7 @@ form.addEventListener('submit', async event => {
     return;
   }
   form.elements.weekly_schedule.value = weeklySchedule;
-  if (!coordinationMode && (!captchaToken || !captchaAvailable)) { message.textContent = 'A verificação de segurança ainda não foi concluída. Aguarde o CAPTCHA aparecer e confirme-o antes de enviar.'; return; }
+  if (!coordinationMode && (!captchaToken || !captchaAvailable)) { message.textContent = 'Aguarde a confirmação verde do CAPTCHA antes de enviar.'; return; }
 
   const submit = form.querySelector('[type="submit"]');
   submit.disabled = true;
@@ -487,6 +488,7 @@ form.addEventListener('submit', async event => {
   };
 
   try {
+    $('#tce-form-progress').hidden = false;
     const supabase = await getSupabase();
     const protocolBytes = crypto.getRandomValues(new Uint8Array(8));
     const protocolCode = [...protocolBytes].map(value => value.toString(16).padStart(2, '0')).join('').toUpperCase();
@@ -550,6 +552,7 @@ form.addEventListener('submit', async event => {
     captchaToken = '';
     captchaAvailable = false;
   } finally {
+    $('#tce-form-progress').hidden = true;
     submit.disabled = false;
   }
 });
