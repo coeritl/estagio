@@ -164,3 +164,18 @@
 .inbox-empty{padding:.75rem 1rem;border:1px dashed var(--admin-line);border-radius:10px}
 .tce-request-card.tce-awaiting-correction{background:#fffcf4;border-left-color:#94701d}
 .tce-awaiting-correction .public-status-line{display:inline-block;margin-top:.55rem;padding:.25rem .55rem;border-radius:6px;background:#ffedc0;color:#704600}
+.admin-workspace-content{container:admin-content / inline-size}
+.admin-workspace-content .stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:.7rem}
+.admin-workspace-content .stat-card{min-width:0;padding:.8rem .95rem}
+.admin-workspace-content .stat-card strong{margin:.35rem 0;font-size:1.65rem}
+.admin-workspace-content .maintenance-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.admin-workspace-content .maintenance-records{grid-template-columns:repeat(3,minmax(0,1fr))}
+@container admin-content (max-width:760px){
+  .admin-workspace-content .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .admin-workspace-content .internship-list,.admin-workspace-content .advisor-admin-list{grid-template-columns:minmax(0,1fr)}
+}
+@container admin-content (max-width:640px){
+  .admin-workspace-content .maintenance-grid,.admin-workspace-content .automation-summary{grid-template-columns:minmax(0,1fr)}
+  .admin-workspace-content .maintenance-records{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-workspace-content .filters-panel{grid-template-columns:minmax(0,1fr)!important}
+}
