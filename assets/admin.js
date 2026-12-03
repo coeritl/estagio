@@ -729,8 +729,10 @@ function openTceDialog(request) {
   $('#tce-request-id').value = request.id;
   $('#tce-dialog-title').textContent = request.student_name;
   $('#tce-internship-number').value = '';
+  delete $('#tce-internship-number').dataset.suggested;
   $('#tce-partial-date').value = '';
-  $('#tce-final-date').value = request.expected_end_date || '';
+  $('#tce-final-date').value = '';
+  loadTceRegistrationDefaults(request.id);
   $('#tce-insurance-provider').value = request.insurance_provider || '';
   $('#tce-process-message').textContent = '';
   $('#tce-status-message').textContent = '';
@@ -793,6 +795,20 @@ function openTceDialog(request) {
   ];
   fields.filter(([, value]) => value !== null && value !== '').forEach(([label, value]) => details.append(detailItem(label, value)));
   tceDialog.showModal();
+}
+
+async function loadTceRegistrationDefaults(requestId) {
+  const { data, error } = await supabase.rpc('tce_registration_defaults', { p_request_id: requestId }).single();
+  if (error || !data || $('#tce-request-id').value !== requestId || !tceDialog.open) return;
+  const number = $('#tce-internship-number');
+  if (!number.value) {
+    number.value = data.internship_number;
+    number.dataset.suggested = data.internship_number;
+  }
+  const partial = $('#tce-partial-date');
+  const final = $('#tce-final-date');
+  if (!partial.value) partial.value = data.partial_date || '';
+  if (!final.value) final.value = data.final_date || '';
 }
 
 $('#autentique-sandbox').addEventListener('change', event => {
@@ -1753,16 +1769,22 @@ tceProcessForm.addEventListener('submit', async event => {
     message.textContent = 'Não foi possível salvar o status público e o link do documento.';
     return;
   }
-  const { error } = await supabase.rpc('process_tce_request', {
+  const numberField = $('#tce-internship-number');
+  const enteredNumber = numberField.value.trim();
+  const { error } = await supabase.rpc('register_tce_with_defaults', {
     p_request_id: $('#tce-request-id').value,
-    p_internship_number: $('#tce-internship-number').value.trim() || null,
+    p_internship_number: enteredNumber && enteredNumber !== numberField.dataset.suggested ? enteredNumber : null,
     p_partial_report_date: $('#tce-partial-date').value || null,
     p_final_report_date: $('#tce-final-date').value || null,
     p_insurance_provider: $('#tce-insurance-provider').value
   });
   if (error) {
     button.disabled = false;
-    message.textContent = 'O status e o link foram salvos, mas não foi possível registrar o acompanhamento. Verifique os campos e tente novamente.';
+    message.textContent = error.code === '23505'
+      ? 'Já existe um estágio com esse número. Ajuste o campo ou deixe-o vazio para usar o próximo número disponível.'
+      : error.message?.startsWith('Use um número')
+        ? error.message
+        : 'O status e o link foram salvos, mas não foi possível registrar o acompanhamento. Verifique os campos e tente novamente.';
     return;
   }
   await supabase.from('tce_protocol_statuses').update({

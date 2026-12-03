@@ -333,9 +333,9 @@
         <h3>Registrar no acompanhamento</h3>
         <p>Ao confirmar, os dados completos desta solicitação serão apagados. Permanecerão somente os dados necessários ao acompanhamento.</p>
         <div class="admin-form-grid">
-          <label class="full">Número do estágio<input id="tce-internship-number" placeholder="Ex.: 001/2026"></label>
-          <label>Entrega do relatório parcial<input id="tce-partial-date" type="date"></label>
-          <label>Entrega do relatório final<input id="tce-final-date" type="date"></label>
+          <label class="full">Número do estágio<input id="tce-internship-number" maxlength="14" placeholder="Ex.: 001/2026"><small>O próximo número do ano é sugerido automaticamente. Você pode editá-lo.</small></label>
+          <label>Entrega do relatório parcial<input id="tce-partial-date" type="date"><small>Sugestão: metade do período previsto.</small></label>
+          <label>Entrega do relatório final<input id="tce-final-date" type="date"><small>Sugestão: cinco dias corridos após o término previsto.</small></label>
           <label class="full">Seguro do estagiário<select id="tce-insurance-provider" required><option value="">Selecione</option><option value="IFMS">IFMS</option><option value="Empresa concedente">Empresa concedente</option></select></label>
         </div>
       </section>
@@ -373,6 +373,6 @@
       <div class="dialog-actions"><button id="send-agreement-renewal" class="admin-button primary" type="submit">Confirmar e enviar e-mail</button></div>
     </form>
   </dialog>
-  <script type="module" src="assets/admin.js?v=20261203-11"></script>
+  <script type="module" src="assets/admin.js?v=20261203-12"></script>
 </body>
 </html>
