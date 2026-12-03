@@ -152,3 +152,37 @@
 .homolog-public .service-staff:hover,
 .homolog-public :is(.btn-green,.btn-primary,.nav-cta):hover { background: #075532; }
 .homolog-public :focus-visible { outline-color: #08783f; }
+.service-journey { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+.service-journey section { display: grid; grid-template-columns: 40px minmax(0,1fr); gap: .85rem; padding: 1rem; }
+.service-journey section + section { border-top: 1px solid var(--line); }
+.journey-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px; background: #e1f2e7; color: var(--signal); }
+.service-journey h3 { margin: 0; font-size: 1rem; }
+.service-journey p { margin: .2rem 0 .6rem; color: #4b6354; }
+.service-journey a { display: inline-block; padding: .38rem .62rem; margin: 0 .3rem .25rem 0; border: 1px solid var(--line); border-radius: 6px; font-weight: 700; font-size: .875rem; text-decoration: none; }
+.service-journey a.journey-primary { background: var(--signal); color: #fff; border-color: transparent; }
+.service-journey a:hover { text-decoration: underline; }
+.service-resources { align-self: start; }
+.homolog-overview-work { display: grid; grid-template-columns: minmax(0,1.45fr) minmax(0,1fr); gap: .85rem; }
+.homolog-queue,.homolog-metrics { min-width: 0; padding: .75rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.homolog-overview-work h3 { margin: .15rem .25rem .45rem; font-size: 1rem; }
+.homolog-ui .homolog-overview-work .overview-card {
+  display: grid;
+  grid-template-columns: 32px minmax(0,1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: .55rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: .3rem 0 0;
+  padding: .55rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  text-align: left;
+}
+.homolog-ui .homolog-overview-work .overview-card:hover { background: #f0f8f7; }
+.homolog-overview-work .overview-card .metric-icon { grid-column: 1; grid-row: 1 / span 2; margin: 0; }
+.homolog-overview-work .overview-card>span:not(.metric-icon) { grid-column: 2; grid-row: 1; color: var(--ink); font-size: .85rem; text-transform: none; letter-spacing: 0; }
+.homolog-overview-work .overview-card small { grid-column: 2; grid-row: 2; }
+.homolog-ui .homolog-overview-work .overview-card strong { grid-column: 3; grid-row: 1 / span 2; margin: 0; font-size: 1.35rem; }
+@media(max-width: 720px){.homolog-overview-work{grid-template-columns:minmax(0,1fr)}}

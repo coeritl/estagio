@@ -14,22 +14,19 @@ const publicHome = `
     <header class="service-heading">
       <h1>Estágios</h1>
       <p>IFMS Campus Três Lagoas</p>
-      <a href="/homolog/admin.html" class="service-staff">Acessar painel da COERI</a>
     </header>
     <section class="service-main" aria-labelledby="student-services">
-      <h2 id="student-services">Serviços para estudantes</h2>
-      <div class="service-tiles">
-        <a href="/homolog/formulario-tce.html"><span data-icon="file" aria-hidden="true"></span><strong>Solicitar TCE</strong><small>Envie os dados do estágio para a COERI.</small></a>
-        <a href="/homolog/consultar-protocolo.html"><span data-icon="search" aria-hidden="true"></span><strong>Consultar protocolo</strong><small>Acompanhe sua solicitação.</small></a>
-        <a href="/homolog/enviar-relatorios.html"><span data-icon="send" aria-hidden="true"></span><strong>Enviar relatórios</strong><small>Entregue os documentos do estágio.</small></a>
-        <a href="/homolog/convalidacao.html"><span data-icon="check" aria-hidden="true"></span><strong>Solicitar convalidação</strong><small>Consulte os requisitos para validar experiência.</small></a>
+      <h2 id="student-services">Em que etapa você está?</h2>
+      <div class="service-journey">
+        <section><span class="journey-icon" data-icon="file" aria-hidden="true"></span><div><h3>Antes de começar</h3><p>Confira as regras do curso e formalize o estágio.</p><a href="/homolog/como-comecar.html">Ver orientações</a><a class="journey-primary" href="/homolog/formulario-tce.html">Solicitar TCE</a></div></section>
+        <section><span class="journey-icon" data-icon="search" aria-hidden="true"></span><div><h3>Com uma solicitação em andamento</h3><p>Consulte a situação do termo e veja se há correções a fazer.</p><a class="journey-primary" href="/homolog/consultar-protocolo.html">Consultar protocolo</a></div></section>
+        <section><span class="journey-icon" data-icon="send" aria-hidden="true"></span><div><h3>Durante ou ao final do estágio</h3><p>Confira os modelos e entregue os relatórios.</p><a href="/homolog/relatorios.html">Baixar modelos</a><a class="journey-primary" href="/homolog/enviar-relatorios.html">Enviar relatórios</a></div></section>
       </div>
     </section>
     <aside class="service-resources" aria-labelledby="service-resources">
       <h2 id="service-resources">Orientações e documentos</h2>
-      <a href="/homolog/como-comecar.html">Como começar o estágio</a>
-      <a href="/homolog/relatorios.html">Modelos de relatórios e etapas de conclusão</a>
       <a href="#cursos">Regras e carga horária por curso</a>
+      <a href="/homolog/convalidacao.html">Convalidar experiência profissional</a>
       <a href="/homolog/empresas.html">Empresas conveniadas</a>
       <a href="/homolog/para-empresas.html">Firmar parceria e oferecer vagas</a>
       <a href="/homolog/extensao.html">Projetos de extensão</a>
@@ -54,7 +51,24 @@ function redesignAdmin(html) {
     })
     .replace(/<!--HOMOLOG-HEADING(.*?)HOMOLOG-HEADING-->(.*?<div class="admin-workspace-content" id="admin-workspace-content">)/s, '$2$1')
     .replace(/(<button[^>]*data-admin-view="overview")/, '<span class="homolog-nav-label">Operação</span>$1')
-    .replace(/(<button[^>]*data-admin-view="records")/, '<span class="homolog-nav-label">Administração</span>$1');
+    .replace(/(<button[^>]*data-admin-view="records")/, '<span class="homolog-nav-label">Administração</span>$1')
+    .replace(/<div class="overview-grid"[^>]*>(.*?)<\/div>/s, (grid, content) => {
+      const cards = [...content.matchAll(/<button\b.*?<\/button>/gs)].map(match => match[0]);
+      const select = ids => ids.map(id => cards.find(card => card.includes(`id="${id}"`)));
+      const queues = select(['overview-inbox', 'overview-due', 'overview-notification-failures']);
+      const metrics = select(['overview-active', 'overview-finalized', 'overview-incomplete']);
+      if (cards.length !== 6 || [...queues, ...metrics].some(card => !card)) return grid;
+      return `<div class="homolog-overview-work">
+        <section class="homolog-queue" aria-labelledby="homolog-queue-title">
+          <h3 id="homolog-queue-title">Demandas do dia</h3>
+          ${queues.join('\n')}
+        </section>
+        <section class="homolog-metrics" aria-labelledby="homolog-metrics-title">
+          <h3 id="homolog-metrics-title">Acompanhamento</h3>
+          ${metrics.join('\n')}
+        </section>
+      </div>`;
+    });
 }
 
 for (const page of pages) {
@@ -69,7 +83,7 @@ for (const page of pages) {
       attributes.includes('class="')
         ? '<body' + attributes.replace('class="', `class="homolog-ui ${theme} `) + '>'
         : `<body class="homolog-ui ${theme}"${attributes}>`)
-    .replace('</head>', `${html.includes('name="robots"') ? '' : '<meta name="robots" content="noindex,nofollow">'}<link rel="stylesheet" href="/homolog/visual.css?v=3"></head>`);
+    .replace('</head>', `${html.includes('name="robots"') ? '' : '<meta name="robots" content="noindex,nofollow">'}<link rel="stylesheet" href="/homolog/visual.css?v=4"></head>`);
   if (page === 'index.html') {
     html = html
       .replace(/<section class="hero">.*?<\/section>/s, publicHome)
