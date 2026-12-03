@@ -454,10 +454,18 @@ function renderOverdueInsights(activeRecords) {
 
 function renderEmailNotifications() {
   notificationList.replaceChildren();
-  const attentionCount = emailNotifications.filter(item => item.status !== 'enviado').length;
-  $('#notification-count').textContent = attentionCount;
+  const failures = emailNotifications.filter(item => item.status === 'falhou');
+  const pending = emailNotifications.filter(item => item.status === 'pendente');
+  const sent = emailNotifications.filter(item => item.status === 'enviado');
+  const attentionCount = failures.length + pending.length;
+  const badge = $('#notification-count');
+  badge.textContent = attentionCount;
+  badge.classList.toggle('notification-count-attention', attentionCount > 0);
+  $('#notification-attention').hidden = attentionCount === 0;
+  $('#notification-attention-summary').textContent =
+    `${failures.length} com falha · ${pending.length} pendente${pending.length === 1 ? '' : 's'} de envio. Abra a Central para conferir e tentar novamente.`;
   $('#notification-empty-state').hidden = emailNotifications.length > 0;
-  emailNotifications.forEach(item => {
+  [...failures, ...pending, ...sent].forEach(item => {
     const card = document.createElement('article');
     card.className = `notification-card status-${item.status}`;
     card.dataset.id = item.id;

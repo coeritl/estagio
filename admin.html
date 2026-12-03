@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>Painel de Estágios | COERI</title>
   <link rel="stylesheet" href="assets/styles.css?v=20260720-1">
-  <link rel="stylesheet" href="assets/admin.css?v=20261203-2">
+  <link rel="stylesheet" href="assets/admin.css?v=20261203-3">
   <link rel="stylesheet" href="assets/agreements.css?v=20260723-2">
 </head>
 <body class="admin-body">
@@ -52,6 +52,10 @@
         </nav>
 
         <div class="dashboard-message" id="dashboard-message" role="alert" hidden></div>
+        <aside class="notification-attention" id="notification-attention" hidden>
+          <div role="status"><strong>E-mails precisam de atenção</strong><p id="notification-attention-summary"></p></div>
+          <button class="admin-button danger-outline" type="button" data-open-view="automation">Ver falhas e pendências</button>
+        </aside>
 
         <section id="overview-view" class="executive-dashboard">
           <header class="overview-intro"><div><span class="admin-kicker">Painel executivo</span><h2>O que precisa da sua atenção</h2><p>Uma leitura rápida dos acompanhamentos, prazos e dados administrativos.</p></div><span class="overview-updated" id="overview-updated">Atualizado agora</span></header>
@@ -61,7 +65,7 @@
             <button class="overview-card academic" type="button" data-open-view="tracking"><span class="metric-icon" data-icon="check" aria-hidden="true"></span><span>Finalizados no acadêmico</span><strong id="overview-finalized">0</strong><small>Aguardando conferência ou encerramento</small><em>Conferir registros →</em></button>
             <button class="overview-card" type="button" data-open-view="tracking"><span class="metric-icon" data-icon="target" aria-hidden="true"></span><span>Estágios ativos</span><strong id="overview-active">0</strong><small>Acompanhamentos em curso</small><em>Abrir acompanhamento →</em></button>
             <button class="overview-card warning" type="button" data-open-view="tracking"><span class="metric-icon" data-icon="userAlert" aria-hidden="true"></span><span>Cadastros incompletos</span><strong id="overview-incomplete">0</strong><small>Sem CPF, e-mail ou sexo</small><em>Completar cadastros →</em></button>
-            <button class="overview-card warning" type="button" data-open-view="automation"><span class="metric-icon" data-icon="mail" aria-hidden="true"></span><span>Falhas de comunicação</span><strong id="overview-notification-failures">0</strong><small>Mensagens para verificar ou reenviar</small><em>Ver automações →</em></button>
+            <button class="overview-card warning" type="button" data-open-view="automation"><span class="metric-icon" data-icon="mail" aria-hidden="true"></span><span>E-mails com falha ou pendentes</span><strong id="overview-notification-failures">0</strong><small>Mensagens para verificar ou reenviar</small><em>Ver automações →</em></button>
           </div>
 
           <div class="overview-charts">
@@ -356,6 +360,6 @@
       <div class="dialog-actions"><button id="send-agreement-renewal" class="admin-button primary" type="submit">Confirmar e enviar e-mail</button></div>
     </form>
   </dialog>
-  <script type="module" src="assets/admin.js?v=20261203-6"></script>
+  <script type="module" src="assets/admin.js?v=20261203-7"></script>
 </body>
 </html>
