@@ -1867,6 +1867,73 @@ $('#save-tce-status').addEventListener('click', async () => {
 
 $('#tce-public-status').addEventListener('change', syncTceStatusFields);
 
+const activeExportDialog = $('#active-export-dialog');
+const activeExportForm = $('#active-export-form');
+const activeExportButton = document.createElement('button');
+activeExportButton.type = 'button';
+activeExportButton.className = 'admin-button ghost';
+activeExportButton.textContent = 'Exportar Excel';
+$('#overview-course-chart').after(activeExportButton);
+
+activeExportButton.addEventListener('click', () => {
+  activeExportForm.reset();
+  const active = records.filter(record => record.status === 'em_andamento');
+  const courses = [...new Set(active.map(record => record.course).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const months = [...new Set(active.map(record => record.expected_end_date?.slice(0, 7)).filter(value => /^\d{4}-(0[1-9]|1[0-2])$/.test(value || '')))].sort();
+  const monthLabel = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  $('#active-export-course').replaceChildren(new Option('Todos os cursos', ''), ...courses.map(course => new Option(course, course)));
+  $('#active-export-month').replaceChildren(new Option('Todos os meses', ''), ...months.map(month => new Option(monthLabel.format(new Date(month + '-01T00:00:00Z')), month)));
+  $('#active-export-message').textContent = '';
+  activeExportDialog.showModal();
+});
+$('#active-export-close').addEventListener('click', () => activeExportDialog.close());
+
+activeExportForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const course = $('#active-export-course').value;
+  const month = $('#active-export-month').value;
+  const overdue = $('#active-export-overdue').value;
+  const message = $('#active-export-message');
+  const selected = records.filter(record => record.status === 'em_andamento'
+    && (!course || record.course === course)
+    && (!month || record.expected_end_date?.slice(0, 7) === month))
+    .map(record => ({ record, delay: overdueReportData(record) }))
+    .filter(({ delay }) => !overdue || (delay && (overdue === 'any' || delay.pending.some(item => item.label === overdue))))
+    .sort((a, b) => (a.record.course || '').localeCompare(b.record.course || '', 'pt-BR')
+      || (overdue ? b.delay.maxDays - a.delay.maxDays : (a.record.expected_end_date || '9999').localeCompare(b.record.expected_end_date || '9999'))
+      || (a.record.student_name || '').localeCompare(b.record.student_name || '', 'pt-BR'));
+  if (!selected.length) {
+    message.textContent = 'Nenhum estágio ativo corresponde aos filtros.';
+    return;
+  }
+  const button = $('button[type="submit"]', activeExportForm);
+  button.disabled = true;
+  message.textContent = 'Gerando planilha…';
+  try {
+    const { utils, writeFileXLSX } = await import('https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs');
+    const excelDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value || '') ? new Date(value + 'T00:00:00Z') : null;
+    const rows = [
+      ['Estudante', 'Curso', 'Orientador', 'Concedente', 'Início', 'Previsão de término', 'Prazo do parcial', 'Prazo do final', 'Relatórios atrasados', 'Maior atraso (dias)'],
+      ...selected.map(({ record, delay }) => [
+        record.student_name, record.course, record.advisor_name, record.company_name,
+        excelDate(record.start_date), excelDate(record.expected_end_date), excelDate(record.partial_report_date), excelDate(record.final_report_date),
+        delay?.pending.map(item => item.label).join(', ') || 'Nenhum', delay?.maxDays || 0
+      ])
+    ];
+    const sheet = utils.aoa_to_sheet(rows, { dateNF: 'dd/mm/yyyy' });
+    sheet['!autofilter'] = { ref: sheet['!ref'] };
+    sheet['!cols'] = [36, 45, 32, 40, 15, 22, 20, 19, 23, 22].map(wch => ({ wch }));
+    const workbook = utils.book_new();
+    utils.book_append_sheet(workbook, sheet, 'Estágios ativos');
+    writeFileXLSX(workbook, `estagios-ativos${month ? '-' + month : ''}.xlsx`);
+    message.textContent = `Planilha gerada com ${selected.length} registro(s).`;
+  } catch {
+    message.textContent = 'Não foi possível gerar a planilha. Verifique a conexão e tente novamente.';
+  } finally {
+    button.disabled = false;
+  }
+});
+
 function exportIfmsInsuranceList() {
   const now = new Date();
   const firstDayOfCoverageWindow = new Date(now.getFullYear(), now.getMonth() - 2, 1);

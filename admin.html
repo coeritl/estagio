@@ -373,6 +373,18 @@
       <div class="dialog-actions"><button id="send-agreement-renewal" class="admin-button primary" type="submit">Confirmar e enviar e-mail</button></div>
     </form>
   </dialog>
-  <script type="module" src="assets/admin.js?v=20261203-12"></script>
+  <dialog id="active-export-dialog" class="admin-dialog">
+    <form id="active-export-form" class="dialog-content">
+      <div class="dialog-header"><h2>Exportar estágios ativos</h2><button id="active-export-close" class="icon-button" type="button" aria-label="Fechar">×</button></div>
+      <div class="admin-form-grid">
+        <label>Curso<select id="active-export-course"><option value="">Todos os cursos</option></select></label>
+        <label>Relatórios<select id="active-export-overdue"><option value="">Todas as situações</option><option value="any">Com relatório atrasado</option><option value="Parcial">Parcial atrasado</option><option value="Final">Final atrasado</option></select></label>
+        <label>Mês previsto de término<select id="active-export-month"><option value="">Todos os meses</option></select></label>
+      </div>
+      <p id="active-export-message" class="form-message" role="status"></p>
+      <div class="dialog-actions"><button class="admin-button primary" type="submit">Baixar Excel (.xlsx)</button></div>
+    </form>
+  </dialog>
+  <script type="module" src="assets/admin.js?v=20261207-2"></script>
 </body>
 </html>
