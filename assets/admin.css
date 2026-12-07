@@ -203,3 +203,20 @@
 }
 .tce-status-controls>summary{cursor:pointer;color:var(--admin-green-dark)}
 .tce-status-controls>summary::marker{color:var(--admin-green)}
+
+/* Dê uma linha inteira a cada aviso no cabeçalho do cartão. */
+.internship-card .internship-top > div {
+  grid-template-columns: minmax(0, 1fr);
+}
+.internship-card .internship-top .status-pill,
+.internship-card .internship-top .incomplete-badge {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.internship-card .internship-top .menu-action {
+  flex-shrink: 0;
+}
