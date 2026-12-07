@@ -1875,7 +1875,7 @@ activeExportButton.className = 'admin-button ghost';
 activeExportButton.textContent = 'Exportar Excel';
 $('#overview-course-chart').after(activeExportButton);
 
-activeExportButton.addEventListener('click', () => {
+function openActiveExport(overdue = '') {
   activeExportForm.reset();
   const active = records.filter(record => record.status === 'em_andamento');
   const courses = [...new Set(active.map(record => record.course).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
@@ -1884,8 +1884,12 @@ activeExportButton.addEventListener('click', () => {
   $('#active-export-course').replaceChildren(new Option('Todos os cursos', ''), ...courses.map(course => new Option(course, course)));
   $('#active-export-month').replaceChildren(new Option('Todos os meses', ''), ...months.map(month => new Option(monthLabel.format(new Date(month + '-01T00:00:00Z')), month)));
   $('#active-export-message').textContent = '';
+  $('#active-export-overdue').value = overdue;
+  $('#active-export-dialog h2').textContent = overdue ? 'Exportar estágios com relatórios atrasados' : 'Exportar estágios ativos';
   activeExportDialog.showModal();
-});
+}
+activeExportButton.addEventListener('click', () => openActiveExport());
+$('#export-overdue-reports').addEventListener('click', () => openActiveExport('any'));
 $('#active-export-close').addEventListener('click', () => activeExportDialog.close());
 
 activeExportForm.addEventListener('submit', async event => {
