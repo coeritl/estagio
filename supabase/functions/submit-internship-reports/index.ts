@@ -41,11 +41,24 @@ type UploadDocument = {
 type UploadSession = StudentData & {
   internshipId: string;
   studentName: string;
+  courseName: string;
+  archiveKey?: string;
   submissionCode: string;
   expiresAt: number;
   documents: UploadDocument[];
   submissionOrigin: "estudante" | "coordenacao";
   submittedByEmail: string | null;
+};
+
+const officialCourseNames: Record<string, string> = {
+  ads: "Análise e Desenvolvimento de Sistemas",
+  engenharia_computacao: "Engenharia de Computação",
+  engenharia_controle_automacao: "Engenharia de Controle e Automação",
+  tecnico_eletrotecnica: "Técnico Integrado em Eletrotécnica",
+  tecnico_informatica: "Técnico Integrado em Informática",
+  tecnologia_automacao_industrial: "Automação Industrial",
+  especializacao_docencia_epct: "Especialização em Docência para EPCT",
+  tecnico_administracao: "Técnico Integrado em Administração (EJA-EPT)"
 };
 
 function headers(origin: string) {
@@ -99,6 +112,63 @@ function courseKey(value: unknown) {
   if (normalized.includes("docencia") && normalized.includes("epct")) return "especializacao_docencia_epct";
   if (normalized.includes("administracao")) return "tecnico_administracao";
   return "outro";
+}
+
+function officialCourseName(value: unknown) {
+  const key = courseKey(value);
+  return officialCourseNames[key] || String(value || "").trim();
+}
+
+function safeDriveFilename(value: string) {
+  return value.replace(/[\\\/:*?"<>|\u0000-\u001f]/g, "-").replace(/\s+/g, " ").trim().slice(0, 180);
+}
+
+type ArchiveContext = Pick<UploadSession, "internshipId" | "studentName" | "courseName" | "archiveKey" | "submissionCode">;
+
+async function archiveDocument(service: any, session: ArchiveContext, document: Pick<UploadDocument, "documentType" | "path" | "size">, reportId: string) {
+  if ((Deno.env.get("REPORT_DRIVE_ARCHIVE_ENABLED") || "").toLowerCase() !== "true") return { archived: false, disabled: true };
+  const url = Deno.env.get("GOOGLE_APPS_SCRIPT_URL") || "";
+  const secret = Deno.env.get("GOOGLE_APPS_SCRIPT_SECRET") || "";
+  if (!url || !secret) throw new Error("drive-archive-not-configured");
+  if (!session.courseName) throw new Error("drive-archive-course-missing");
+
+  const { data: signed, error: signedError } = await service.storage.from(uploadBucket).createSignedUrl(document.path, 300);
+  if (signedError || !signed?.signedUrl) throw signedError || new Error("signed-download-url-missing");
+  const label = documentLabels[document.documentType] || document.documentType;
+  const fileName = safeDriveFilename(`${label} - ${session.submissionCode}.pdf`);
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      secret,
+      action: "archive_internship_report",
+      rootFolderId: Deno.env.get("REPORT_DRIVE_ROOT_FOLDER_ID") || "11oRAHUOpZa21JU71WW1PzRwXJdFhF4_J",
+      courseName: session.courseName,
+      studentName: session.studentName,
+      archiveKey: session.archiveKey || session.internshipId,
+      fileName,
+      fileSize: document.size,
+      downloadUrl: signed.signedUrl
+    })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.success || result.mimeType !== "application/pdf" || Number(result.fileSize) !== document.size || !result.fileId) {
+    throw new Error(result.error || `drive-archive-http-${response.status}`);
+  }
+  const { error: updateError } = await service.from("internship_report_submissions").update({
+    drive_file_id: result.fileId,
+    drive_file_url: result.fileUrl || null,
+    drive_archived_at: new Date().toISOString(),
+    drive_archive_error: null
+  }).eq("id", reportId);
+  if (updateError) throw updateError;
+
+  // The review panel still downloads from Storage. Gate cleanup separately.
+  if (Deno.env.get("REPORT_DRIVE_ARCHIVE_REMOVE_SOURCE") === "true") {
+    const { error: removeError } = await service.storage.from(uploadBucket).remove([document.path]);
+    if (removeError) throw removeError;
+  }
+  return { archived: true, fileId: result.fileId };
 }
 
 async function coordinatorContext(request: Request, service: any) {
@@ -196,7 +266,7 @@ async function dispatchEmail(service: any, notification: any) {
 async function findInternship(service: any, cpf: string, email: string) {
   const { data: matches, error } = await service
     .from("internships")
-    .select("id,student_cpf,student_name,student_email,course")
+    .select("id,student_cpf,student_name,student_email,course,public_protocol")
     .eq("status", "em_andamento")
     .limit(2000);
   if (error) throw new Error(`internship-query:${error.message}`);
@@ -260,8 +330,9 @@ async function registerSubmission(service: any, session: UploadSession) {
     submission_origin: session.submissionOrigin,
     submitted_by_email: session.submittedByEmail
   }));
-  const { error: insertError } = await service.from("internship_report_submissions").insert(rows);
+  const { data: inserted, error: insertError } = await service.from("internship_report_submissions").insert(rows).select("id,storage_path,document_type,file_size");
   if (insertError) throw insertError;
+  await archiveInsertedReports(service, session, inserted || []);
   if (rows.some(document => document.document_type === "parcial")) {
     const { error } = await service.from("internships")
       .update({ partial_report_received_at: new Date().toISOString() })
@@ -269,6 +340,29 @@ async function registerSubmission(service: any, session: UploadSession) {
     if (error) console.error("report-upload: partial-received-marker-failed", error.message);
   }
 
+  return await sendSubmissionReceipt(service, session, rows);
+}
+
+async function archiveInsertedReports(service: any, session: ArchiveContext, reports: any[]) {
+  if (Deno.env.get("REPORT_DRIVE_ARCHIVE_ENABLED")?.toLowerCase() !== "true") return;
+  if (!session.archiveKey) {
+    const { data: internship } = await service.from("internships").select("public_protocol").eq("id", session.internshipId).maybeSingle();
+    session = { ...session, archiveKey: internship?.public_protocol || session.internshipId };
+  }
+  for (const report of reports) {
+    try {
+      await archiveDocument(service, session, {
+        path: report.storage_path, documentType: report.document_type, size: Number(report.file_size)
+      }, report.id);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.error("report-upload: drive-archive-failed", report.id, message);
+      await service.from("internship_report_submissions").update({ drive_archive_error: message.slice(0, 1000) }).eq("id", report.id);
+    }
+  }
+}
+
+async function sendSubmissionReceipt(service: any, session: UploadSession, rows: { document_type: string }[]) {
   let emailSent = false;
   try {
     const documentNames = rows.map(document => documentLabels[document.document_type] || document.document_type);
@@ -356,6 +450,8 @@ async function handleDirectUpload(request: Request, origin: string, body: Record
       ...student,
       internshipId: matches[0].id,
       studentName: matches[0].student_name,
+      courseName: officialCourseName(matches[0].course),
+      archiveKey: matches[0].public_protocol || matches[0].id,
       submissionCode,
       expiresAt: Date.now() + 2 * 60 * 60 * 1000,
       documents: sessionDocuments,
@@ -487,8 +583,16 @@ Deno.serve(async request => {
         contact_whatsapp: whatsapp
       });
     }
-    const { error: insertError } = await supabase.from("internship_report_submissions").insert(rows);
+    const { data: inserted, error: insertError } = await supabase.from("internship_report_submissions").insert(rows).select("id,storage_path,document_type,file_size");
     if (insertError) throw insertError;
+    storedPaths.length = 0;
+    await archiveInsertedReports(supabase, {
+      internshipId: identified[0].id,
+      studentName: identified[0].student_name,
+      courseName: officialCourseName(identified[0].course),
+      archiveKey: identified[0].public_protocol || identified[0].id,
+      submissionCode
+    }, inserted || []);
     if (rows.some(row => row.document_type === "parcial")) {
       const { error: receivedError } = await supabase.from("internships")
         .update({ partial_report_received_at: new Date().toISOString() })
