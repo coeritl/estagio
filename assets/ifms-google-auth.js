@@ -2,7 +2,7 @@ export function bindIfmsGoogleLogin(button, message, getClient, page, domain = '
   const params = new URLSearchParams(location.hash.slice(1));
   const query = new URLSearchParams(location.search);
   if (params.has('error') || query.has('error')) {
-    message.textContent = `O login Google não foi concluído. Tente novamente com sua conta @${domain}.`;
+    message.textContent = 'Não foi possível entrar. Tente novamente.';
   }
   button.addEventListener('click', async () => {
     button.disabled = true;

@@ -1,4 +1,4 @@
-import { gateStudentForm } from './ifms-google-auth.js?v=20261209-4';
+import { gateStudentForm } from './ifms-google-auth.js?v=20261209-5';
 
 const form = document.querySelector('#report-upload-form');
 const message = document.querySelector('#report-upload-message');
