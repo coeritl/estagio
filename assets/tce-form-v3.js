@@ -6,9 +6,6 @@ const config = window.SUPABASE_CONFIG || {};
 const query = new URLSearchParams(location.search);
 const previewMode = query.get('preview') === '1';
 const coordinationMode = query.get('origem') === 'coordenacao';
-let captchaToken = '';
-let widgetId;
-let captchaAvailable = false;
 let syncCompanyFields = () => {};
 let syncGuardianFields = () => {};
 let syncScholarshipField = () => {};
@@ -297,7 +294,7 @@ function validateDocuments() {
 }
 
 async function initializeForm() {
-  if ((!config.turnstileSiteKey && !previewMode && !coordinationMode) || !config.url || !config.anonKey) return;
+  if (!config.url || !config.anonKey) return;
   $('#legacy-forms').hidden = true;
   if (!coordinationMode && !previewMode && !await gateStudentForm(form, form.elements.student_email, getSupabase, '/formulario-tce.html')) return;
   $('#student-form-notices').hidden = false;
@@ -315,12 +312,10 @@ async function initializeForm() {
       form.querySelector('[type="submit"]').disabled = true;
     } else {
       title.textContent = 'Solicitação realizada pela coordenação';
-      copy.textContent = `Conta responsável: ${data.session.user.email}. O envio será registrado sem CAPTCHA e seguirá para a caixa da COERI.`;
+      copy.textContent = `Conta responsável: ${data.session.user.email}. O envio será registrado e seguirá para a caixa da COERI.`;
     }
     notice.append(title, copy);
     form.prepend(notice);
-    $('#turnstile-widget').hidden = true;
-    $('#tce-captcha-hint').hidden = true;
   }
   if (previewMode) {
     const notice = document.createElement('div');
@@ -328,7 +323,7 @@ async function initializeForm() {
     const title = document.createElement('strong');
     const copy = document.createElement('p');
     title.textContent = 'Modo de visualização';
-    copy.textContent = 'Confira todos os campos abaixo. O envio ficará disponível depois da ativação do CAPTCHA no Supabase.';
+    copy.textContent = 'Confira todos os campos abaixo. O envio ficará disponível somente no formulário oficial.';
     notice.append(title, copy);
     form.prepend(notice);
     const submit = form.querySelector('[type="submit"]');
@@ -401,38 +396,6 @@ async function initializeForm() {
     $('#schedule-message').textContent = '';
   }));
 
-  if (coordinationMode) return;
-  let captchaAttempts = 0;
-  const waitForTurnstile = setInterval(() => {
-    captchaAttempts++;
-    if (captchaAttempts > 150) {
-      clearInterval(waitForTurnstile);
-      $('#tce-form-message').textContent = 'O módulo de segurança não carregou. Atualize a página, desative bloqueadores para este site e tente novamente.';
-      return;
-    }
-    if (!window.turnstile) return;
-    clearInterval(waitForTurnstile);
-    widgetId = window.turnstile.render('#turnstile-widget', {
-      sitekey: config.turnstileSiteKey || '1x00000000000000000000AA',
-      size: 'flexible',
-      theme: 'light',
-      callback: token => {
-        captchaToken = token;
-        captchaAvailable = true;
-        const formMessage = $('#tce-form-message');
-        if (!formMessage.classList.contains('success')) formMessage.textContent = '';
-      },
-      'expired-callback': () => { captchaToken = ''; captchaAvailable = false; },
-      'error-callback': () => {
-        captchaToken = '';
-        captchaAvailable = false;
-        const formMessage = $('#tce-form-message');
-        if (!formMessage.classList.contains('success')) {
-          formMessage.textContent = 'Não foi possível ativar a verificação de segurança. Atualize a página e tente novamente.';
-        }
-      }
-    });
-  }, 100);
 }
 
 form.addEventListener('submit', async event => {
@@ -468,7 +431,6 @@ form.addEventListener('submit', async event => {
     return;
   }
   form.elements.weekly_schedule.value = weeklySchedule;
-  if (!coordinationMode && (!captchaToken || !captchaAvailable)) { message.textContent = 'Aguarde a confirmação verde do CAPTCHA antes de enviar.'; return; }
 
   const submit = form.querySelector('[type="submit"]');
   submit.disabled = true;
@@ -500,7 +462,7 @@ form.addEventListener('submit', async event => {
     const protocolCode = [...protocolBytes].map(value => value.toString(16).padStart(2, '0')).join('').toUpperCase();
     const requestedProtocol = `TCE-${protocolCode.match(/.{4}/g).join('-')}`;
     const { data, error } = await supabase.functions.invoke('submit-tce', {
-      body: { token: captchaToken, protocol: requestedProtocol, payload }
+      body: { protocol: requestedProtocol, payload }
     });
     if (error) {
       let serverMessage = data?.error || '';
@@ -511,7 +473,7 @@ form.addEventListener('submit', async event => {
       if (serverMessage) throw new Error(serverMessage);
       const technicalMessage = String(error.message || '');
       if (/non-2xx|edge function|fetch/i.test(technicalMessage)) {
-        throw new Error('Não foi possível validar a verificação de segurança. Atualize a página, confirme novamente o CAPTCHA e reenvie. Se o problema continuar, escreva para coeri.tl@ifms.edu.br.');
+        throw new Error('Não foi possível enviar a solicitação agora. Confira sua conexão e tente novamente. Se o problema continuar, escreva para coeri.tl@ifms.edu.br.');
       }
       throw new Error(data?.error || technicalMessage || 'Não foi possível enviar a solicitação.');
     }
@@ -548,15 +510,9 @@ form.addEventListener('submit', async event => {
     consultationLink.href = 'consultar-protocolo';
     consultationLink.textContent = 'Consultar protocolo';
     message.replaceChildren(confirmationTitle, protocolLine, saveInstruction, consultationInstruction, consultationLink);
-    if (!coordinationMode) window.turnstile?.reset(widgetId);
-    captchaToken = '';
-    captchaAvailable = false;
     message.scrollIntoView({ behavior: 'smooth', block: 'center' });
   } catch (error) {
     message.textContent = error.message || 'Não foi possível enviar. Tente novamente.';
-    if (!coordinationMode) window.turnstile?.reset(widgetId);
-    captchaToken = '';
-    captchaAvailable = false;
   } finally {
     $('#tce-form-progress').hidden = true;
     submit.disabled = false;

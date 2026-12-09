@@ -9,8 +9,6 @@ const config = window.SUPABASE_CONFIG || {};
 const coordinationMode = new URLSearchParams(location.search).get('origem') === 'coordenacao';
 const maxFileSize = 10 * 1024 * 1024;
 const maxRequestSize = 15 * 1024 * 1024;
-let captchaToken = '';
-let widgetId;
 let storageClient;
 
 async function getStorageClient() {
@@ -46,7 +44,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 // Redes de campus/dados móveis derrubam upload de PDF grande com alguma
 // frequência. Antes de desistir e cancelar a sessão inteira (o que obrigava o
-// estudante a reselecionar tudo e refazer o CAPTCHA), tenta de novo só o
+// estudante a reselecionar tudo ), tenta de novo só o
 // arquivo que falhou algumas vezes.
 async function uploadFileWithRetry(client, upload, file, onProgress, attempts = 3) {
   let lastError;
@@ -88,37 +86,8 @@ function maskWhatsapp(value) {
 }
 whatsappInput.addEventListener('input', () => { whatsappInput.value = maskWhatsapp(whatsappInput.value); });
 
-function renderCaptcha() {
-  if (coordinationMode || !window.turnstile || !config.turnstileSiteKey) return;
-  widgetId = window.turnstile.render('#report-turnstile', {
-    sitekey: config.turnstileSiteKey,
-    size: 'flexible',
-    callback: token => { captchaToken = token; },
-    'expired-callback': () => { captchaToken = ''; },
-    'error-callback': () => { captchaToken = ''; }
-  });
-}
-let captchaWaited = 0;
-const captchaTimer = coordinationMode ? null : setInterval(() => {
-  if (window.turnstile) {
-    clearInterval(captchaTimer);
-    renderCaptcha();
-    return;
-  }
-  captchaWaited += 150;
-  // Se o script do Turnstile não carregar (bloqueador de anúncios, rede da
-  // escola/empresa restringindo o domínio da Cloudflare etc.), o formulário
-  // ficava esperando para sempre sem avisar o estudante do motivo.
-  if (captchaWaited >= 12000) {
-    clearInterval(captchaTimer);
-    message.textContent = 'Não foi possível carregar a verificação de segurança (CAPTCHA). Tente em outra rede, desative bloqueadores de anúncio/rastreamento ou escreva para coeri.tl@ifms.edu.br.';
-  }
-}, 150);
-
 async function initializeCoordinationMode() {
   if (!coordinationMode) return;
-  document.querySelector('#report-turnstile').hidden = true;
-  document.querySelector('#report-captcha-hint').hidden = true;
   const client = await getStorageClient();
   const { data } = await client.auth.getSession();
   const notice = document.createElement('div');
@@ -131,7 +100,7 @@ async function initializeCoordinationMode() {
     form.querySelector('[type=submit]').disabled = true;
   } else {
     title.textContent = 'Entrega realizada pela coordenação';
-    copy.textContent = `Conta responsável: ${data.session.user.email}. O envio será registrado sem CAPTCHA e seguirá para conferência da COERI.`;
+    copy.textContent = `Conta responsável: ${data.session.user.email}. O envio será registrado e seguirá para conferência da COERI.`;
   }
   notice.append(title, copy);
   form.prepend(notice);
@@ -163,10 +132,6 @@ form.addEventListener('submit', async event => {
     message.textContent = 'Os arquivos somam mais de 15 MB. Envie os documentos em etapas separadas, preenchendo novamente o formulário para cada envio.';
     return;
   }
-  if (!coordinationMode && !captchaToken) {
-    message.textContent = 'Aguarde a confirmação verde do CAPTCHA antes de enviar. Se não conseguir, escreva para coeri.tl@ifms.edu.br.';
-    return;
-  }
   const button = form.querySelector('[type=submit]');
   button.disabled = true;
   button.textContent = 'Enviando…';
@@ -181,7 +146,6 @@ form.addEventListener('submit', async event => {
       .map(input => ({ input, file: input.files[0] }));
     const authorization = await callUploadFunction({
       action: 'init',
-      token: captchaToken,
       cpf: values.get('cpf'),
       email: values.get('email'),
       whatsapp: values.get('whatsapp'),
@@ -221,8 +185,6 @@ form.addEventListener('submit', async event => {
     progress.hidden = true;
     button.disabled = false;
     button.textContent = 'Enviar documentos';
-    if (!coordinationMode) window.turnstile?.reset(widgetId);
-    captchaToken = '';
   }
 });
 

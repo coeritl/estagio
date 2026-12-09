@@ -120,9 +120,9 @@ export default { async fetch(request: Request) {
   if (request.method !== "POST") return response(origin, 405, { error: "Método não permitido." });
 
   try {
-    const { token, protocol: requestedProtocol, payload: input } = await request.json();
+    const { protocol: requestedProtocol, payload: input } = await request.json();
     if (!input || typeof input !== "object") {
-      return response(origin, 400, { error: "Preencha o formulário e confirme o CAPTCHA." });
+      return response(origin, 400, { error: "Preencha o formulário." });
     }
 
     const supabase = createClient(
@@ -139,20 +139,6 @@ export default { async fetch(request: Request) {
     const googleEmail = coordinator ? null : await verifiedStudentEmail(request, supabase.auth);
     if (!coordinator && !googleEmail) {
       return response(origin, 401, { error: "Entre com sua conta Google @estudante.ifms.edu.br." });
-    }
-    if (!coordinator) {
-      if (!token) return response(origin, 400, { error: "Preencha o formulário e confirme o CAPTCHA." });
-      const captchaForm = new FormData();
-      captchaForm.append("secret", Deno.env.get("TURNSTILE_SECRET_KEY") ?? "");
-      captchaForm.append("response", text(token, 2048));
-      const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-      if (forwarded) captchaForm.append("remoteip", forwarded);
-      const captchaResponse = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-        method: "POST",
-        body: captchaForm,
-      });
-      const captcha = await captchaResponse.json();
-      if (!captcha.success) return response(origin, 403, { error: "Não foi possível validar o CAPTCHA. Tente novamente." });
     }
 
     const studentEmail = googleEmail ?? text(input.student_email, 254).toLowerCase();

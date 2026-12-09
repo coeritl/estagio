@@ -88,17 +88,6 @@ function normalizeStudentData(source: Record<string, unknown>): StudentData | nu
   return { cpf, email, whatsapp, studentClass, internshipPeriod, totalWorkload };
 }
 
-async function validateCaptcha(token: string, request: Request) {
-  const captchaForm = new FormData();
-  captchaForm.append("secret", Deno.env.get("TURNSTILE_SECRET_KEY") ?? "");
-  captchaForm.append("response", token);
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (forwarded) captchaForm.append("remoteip", forwarded);
-  const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: captchaForm });
-  const result = await response.json();
-  return Boolean(result.success);
-}
-
 function courseKey(value: unknown) {
   const normalized = String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   if (normalized.includes("analise e desenvolvimento de sistemas")) return "ads";
@@ -315,10 +304,6 @@ async function handleDirectUpload(request: Request, origin: string, body: Record
     if (!coordinator && !googleEmail) {
       return failure(origin, 401, "Entre com sua conta Google @estudante.ifms.edu.br.");
     }
-    if (!coordinator && !await validateCaptcha(String(body.token || ""), request)) {
-      console.warn("report-upload: captcha-rejected");
-      return failure(origin, 403, `Não foi possível validar o CAPTCHA. Recarregue a página e tente novamente. Se o problema persistir, escreva para ${coeriEmail}.`);
-    }
     const student = normalizeStudentData({ ...body, email: googleEmail ?? body.email });
     if (!student) return failure(origin, 400, `Confira o CPF, o e-mail institucional, o WhatsApp, a turma, o período e a carga horária informados. Se precisar de ajuda, escreva para ${coeriEmail}.`);
     const requested = Array.isArray(body.documents) ? body.documents : [];
@@ -427,21 +412,6 @@ Deno.serve(async request => {
     const email = await verifiedStudentEmail(request, supabase.auth);
     if (!email) return failure(origin, 401, "Entre com sua conta Google @estudante.ifms.edu.br.");
     const form = await request.formData();
-    const token = String(form.get("token") || "");
-    const captchaForm = new FormData();
-    captchaForm.append("secret", Deno.env.get("TURNSTILE_SECRET_KEY") ?? "");
-    captchaForm.append("response", token);
-    const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-    if (forwarded) captchaForm.append("remoteip", forwarded);
-    const captchaResponse = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      body: captchaForm
-    });
-    const captcha = await captchaResponse.json();
-    if (!captcha.success) {
-      console.warn("report-upload: captcha-rejected");
-      return failure(origin, 403, `Não foi possível validar o CAPTCHA. Recarregue a página e tente novamente. Se o problema persistir, escreva para ${coeriEmail}.`);
-    }
 
     const cpf = String(form.get("cpf") || "").replace(/\D/g, "");
     const whatsappDigits = String(form.get("whatsapp") || "").replace(/\D/g, "").slice(0, 11);
