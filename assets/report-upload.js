@@ -1,4 +1,4 @@
-import { gateStudentForm } from './ifms-google-auth.js?v=20261209-3';
+import { gateStudentForm } from './ifms-google-auth.js?v=20261209-4';
 
 const form = document.querySelector('#report-upload-form');
 const message = document.querySelector('#report-upload-message');
@@ -228,6 +228,9 @@ form.addEventListener('submit', async event => {
 
 if (coordinationMode) {
   form.hidden = false;
+  document.querySelector('#student-form-notices').hidden = false;
   initializeCoordinationMode();
 }
-else gateStudentForm(form, form.elements.email, getStorageClient, '/enviar-relatorios.html');
+else gateStudentForm(form, form.elements.email, getStorageClient, '/enviar-relatorios.html').then(signedIn => {
+  if (signedIn) document.querySelector('#student-form-notices').hidden = false;
+});

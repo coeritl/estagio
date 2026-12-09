@@ -1,4 +1,4 @@
-import { gateStudentForm } from './ifms-google-auth.js?v=20261209-3';
+import { gateStudentForm } from './ifms-google-auth.js?v=20261209-4';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const form = $('#tce-form');
@@ -300,6 +300,7 @@ async function initializeForm() {
   if ((!config.turnstileSiteKey && !previewMode && !coordinationMode) || !config.url || !config.anonKey) return;
   $('#legacy-forms').hidden = true;
   if (!coordinationMode && !previewMode && !await gateStudentForm(form, form.elements.student_email, getSupabase, '/formulario-tce.html')) return;
+  $('#student-form-notices').hidden = false;
   form.hidden = false;
   if (coordinationMode) {
     const supabase = await getSupabase();
