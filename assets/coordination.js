@@ -258,27 +258,6 @@ async function loadDashboard(session) {
   renderSubmissionHistory();
 }
 
-$('#coordination-login-form').addEventListener('submit', async event => {
-  event.preventDefault();
-  const message = $('#coordination-login-message');
-  const button = event.currentTarget.querySelector('[type="submit"]');
-  message.textContent = 'Entrando…';
-  button.disabled = true;
-  button.textContent = 'Entrando…';
-  try {
-    const { data, error } = await supabase.auth.signInWithPassword({ email: $('#coordination-email').value.trim().toLowerCase(), password: $('#coordination-password').value });
-    if (error) { message.textContent = 'E-mail ou senha inválidos.'; return; }
-    message.textContent = '';
-    await loadDashboard(data.session);
-  } catch (error) {
-    console.error('Falha ao abrir o panorama da coordenação:', error);
-    message.textContent = 'A sessão foi iniciada, mas não foi possível abrir o panorama. Atualize a página e tente novamente.';
-  } finally {
-    button.disabled = false;
-    button.textContent = 'Entrar';
-  }
-});
-
 $('#coordination-logout').addEventListener('click', () => supabase.auth.signOut());
 $('#coordination-refresh').addEventListener('click', async () => { const { data } = await supabase.auth.getSession(); if (data.session) await loadDashboard(data.session); });
 $('#coordination-filter').addEventListener('change', renderList);

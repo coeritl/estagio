@@ -9,23 +9,29 @@
   <meta name="robots" content="noindex,nofollow">
   <title>Panorama de Estágios | Coordenações</title>
   <link rel="stylesheet" href="assets/styles.css?v=20260720-1">
-  <link rel="stylesheet" href="assets/coordination.css?v=20260925-7">
+  <link rel="stylesheet" href="assets/student-sign-in.css?v=1">
+  <link rel="stylesheet" href="assets/coordination.css?v=20261209-2">
 </head>
 <body class="coordination-body">
   <main>
     <section class="coordination-login" id="coordination-login">
-      <form class="coordination-login-card" id="coordination-login-form">
+      <div class="coordination-login-card">
         <a href="./" class="coordination-brand"><img src="assets/logo-ifms-tres-lagoas.png" alt="IFMS Campus Três Lagoas"></a>
         <span class="coordination-kicker">Área das coordenações</span>
         <h1>Panorama dos estágios</h1>
-        <p>Consulte os estágios vinculados aos cursos da sua coordenação.</p>
-        <button id="coordination-google-login" type="button" class="coordination-button primary">Entrar com Google institucional</button>
-        <label>E-mail institucional<input id="coordination-email" type="email" autocomplete="username" required placeholder="coordenacao.tl@ifms.edu.br"></label>
-        <label>Senha<input id="coordination-password" type="password" autocomplete="current-password" required minlength="6"></label>
-        <button type="submit" class="coordination-button primary">Entrar</button>
+        <p id="coordination-google-hint">Use sua conta institucional <strong>@ifms.edu.br</strong> autorizada pela COERI.</p>
+        <button id="coordination-google-login" type="button" class="student-google-button" aria-describedby="coordination-google-hint">
+            <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true" focusable="false">
+              <path fill="#4285f4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.8 6.1-14.9z"/>
+              <path fill="#34a853" d="M24 44c5.5 0 10.2-1.8 13.5-4.9l-6.6-5a12.4 12.4 0 0 1-18.4-6.5H5.7v5.2A20 20 0 0 0 24 44z"/>
+              <path fill="#fbbc05" d="M12.5 27.6a12 12 0 0 1 0-7.2v-5.2H5.7a20 20 0 0 0 0 17.6z"/>
+              <path fill="#ea4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8A19.3 19.3 0 0 0 24 4 20 20 0 0 0 5.7 15.2l6.8 5.2A12 12 0 0 1 24 11.9z"/>
+            </svg>
+          <span>Fazer login com o Google</span>
+        </button>
         <p class="coordination-message" id="coordination-login-message" role="alert"></p>
         <a href="./" class="coordination-back">← Voltar ao portal de estágios</a>
-      </form>
+      </div>
     </section>
 
     <section class="coordination-dashboard" id="coordination-dashboard" hidden>
@@ -113,6 +119,6 @@
   </dialog>
   <script src="assets/icons.js?v=20260925-1"></script>
   <script src="assets/supabase-config.js?v=20260720-1"></script>
-  <script type="module" src="assets/coordination.js?v=20261209-1"></script>
+  <script type="module" src="assets/coordination.js?v=20261209-2"></script>
 </body>
 </html>
