@@ -220,3 +220,25 @@
 .internship-card .internship-top .menu-action {
   flex-shrink: 0;
 }
+
+.admin-google-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  width: 100%;
+  min-height: 48px;
+  padding: .65rem 1rem;
+  border: 1px solid #747775;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f1f1f;
+  font: 600 .95rem/1.35 Arial, sans-serif;
+  cursor: pointer;
+}
+.admin-google-button svg { flex: none; }
+.admin-google-button:hover:not(:disabled) { background: #f4f8ff; }
+.admin-google-button:focus-visible { outline: 2px solid #1a73e8; outline-offset: 3px; }
+.admin-google-button:disabled { opacity: .65; cursor: wait; }
+.admin-google-sign-in .form-message { margin: .65rem 0 0; }
+.admin-google-sign-in .form-message:empty { display: none; }

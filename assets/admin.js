@@ -1,7 +1,7 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const loginScreen = $('#login-screen');
 const dashboard = $('#dashboard');
-const loginForm = $('#login-form');
+const googleLoginButton = $('#admin-google-login');
 const loginMessage = $('#login-message');
 const dashboardMessage = $('#dashboard-message');
 const setupNotice = $('#setup-notice');
@@ -1207,14 +1207,6 @@ function openMessage(record, type) {
   messageDialog.showModal();
 }
 
-loginForm.addEventListener('submit', async event => {
-  event.preventDefault();
-  if (!isConfigured) return;
-  loginMessage.textContent = 'Entrando…';
-  const { error } = await supabase.auth.signInWithPassword({ email: $('#login-email').value.trim(), password: $('#login-password').value });
-  loginMessage.textContent = error ? 'E-mail ou senha inválidos.' : '';
-});
-
 internshipForm.addEventListener('submit', async event => {
   event.preventDefault();
   const button = internshipForm.querySelector('[type="submit"]');
@@ -2389,7 +2381,7 @@ passwordForm.addEventListener('submit', async event => {
 });
 
 import { bindIfmsGoogleLogin } from './ifms-google-auth.js';
-bindIfmsGoogleLogin($('#admin-google-login'), loginMessage, () => supabase, '/admin.html');
+bindIfmsGoogleLogin(googleLoginButton, loginMessage, () => supabase, '/admin.html');
 
 const substituteForm = $('#coeri-substitute-form');
 const substituteMessage = $('#coeri-substitute-message');
@@ -2442,7 +2434,7 @@ substituteForm.addEventListener('submit', async event => {
 
 async function initialize() {
   $('#today-label').textContent = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'full' }).format(new Date());
-  if (!isConfigured) { setupNotice.hidden = false; loginForm.querySelector('button').disabled = true; return; }
+  if (!isConfigured) { setupNotice.hidden = false; googleLoginButton.disabled = true; return; }
   const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
   supabase = createClient(config.url, config.anonKey, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'coeri-admin-auth' } });
   const { data } = await supabase.auth.getSession();
