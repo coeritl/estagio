@@ -1,5 +1,7 @@
 const $ = selector => document.querySelector(selector);
 const labels = { em_analise: 'Aguardando análise', correcao_solicitada: 'Correção solicitada', aprovado: 'Aprovado' };
+const dateLabel = date => date ? date.split('-').reverse().join('/') : '';
+const cpfLabel = cpf => String(cpf || '').replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4');
 
 function field(parent, label, tag) {
   const wrapper = document.createElement('label');
@@ -35,27 +37,41 @@ export async function renderExternalTerms(client, internships, agreements, refre
   }
   list.replaceChildren(...data.map(request => {
     const card = document.createElement('section');
-    card.className = 'admin-panel';
+    card.className = 'admin-panel external-term-card';
+    const heading = document.createElement('header');
+    heading.className = 'external-term-heading';
     const title = document.createElement('h3');
     title.textContent = request.student_name;
-    const status = document.createElement('p');
-    status.textContent = `${labels[request.status]} · ${request.protocol}`;
+    const status = document.createElement('span');
+    status.className = 'external-term-status';
+    status.dataset.status = request.status;
+    status.textContent = labels[request.status] || request.status;
+    heading.append(title, status);
+    const protocol = document.createElement('p');
+    protocol.className = 'external-term-protocol';
+    protocol.textContent = `Protocolo ${request.protocol}`;
     const details = document.createElement('dl');
+    details.className = 'external-term-details';
     for (const [label, value] of [
-      ['CPF', request.student_cpf], ['E-mail', request.student_email], ['Curso', request.course],
+      ['CPF', cpfLabel(request.student_cpf)], ['E-mail', request.student_email], ['Curso', request.course],
       ['Empresa', request.company_name], ['Agência', request.agency_name],
       ['Número do termo', request.term_number], ['Orientador', request.advisor_name],
       ['Supervisor', request.supervisor_name], ['E-mail do supervisor', request.supervisor_email],
       ['Formação ou experiência do supervisor', request.supervisor_qualification],
-      ['Modalidade', request.internship_type], ['Início', request.start_date],
-      ['Término', request.end_date], ['Carga horária', request.total_hours], ['Correção', request.review_note]
+      ['Modalidade', request.internship_type], ['Início', dateLabel(request.start_date)],
+      ['Término', dateLabel(request.end_date)], ['Carga horária', request.total_hours ? `${request.total_hours} h` : ''],
+      ['Orientações para correção', request.review_note]
     ]) {
       if (!value) continue;
       const term = document.createElement('dt');
       term.textContent = label;
       const description = document.createElement('dd');
       description.textContent = value;
-      details.append(term, description);
+      const group = document.createElement('div');
+      if (label === 'Formação ou experiência do supervisor') group.classList.add('external-term-wide');
+      if (label === 'Orientações para correção') group.classList.add('external-term-wide', 'external-term-correction');
+      group.append(term, description);
+      details.append(group);
     }
     const download = action('Baixar termo assinado');
     download.addEventListener('click', async () => {
@@ -68,7 +84,7 @@ export async function renderExternalTerms(client, internships, agreements, refre
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
-    card.append(title, status, details, download);
+    card.append(heading, protocol, details, download);
     if (request.status !== 'em_analise') return card;
 
     const fields = document.createElement('div');
@@ -95,11 +111,17 @@ export async function renderExternalTerms(client, internships, agreements, refre
     const note = field(fields, 'Orientações para correção', 'textarea');
     note.maxLength = 2000;
     const approve = action('Aprovar e liberar relatórios');
+    approve.className = 'admin-button primary';
     const correction = action('Solicitar correção');
     const controls = document.createElement('div');
     controls.className = 'card-actions';
     controls.append(approve, correction);
-    card.append(fields, controls);
+    const reviewPanel = document.createElement('div');
+    reviewPanel.className = 'external-term-review';
+    const reviewTitle = document.createElement('h4');
+    reviewTitle.textContent = 'Análise da COERI';
+    reviewPanel.append(reviewTitle, fields, controls);
+    card.append(reviewPanel);
     async function review(correctionRequested) {
       if (correctionRequested && note.value.trim().length < 5) {
         message.textContent = 'Escreva o que o estudante precisa corrigir.';

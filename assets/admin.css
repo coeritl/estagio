@@ -178,7 +178,7 @@
   text-align: left;
   cursor: pointer;
 }
-.inbox-switcher button:has(.list-count[data-has-items="true"]) {
+.inbox-switcher button[aria-pressed="false"]:has(.list-count[data-has-items="true"]) {
   border-color: #d79622;
   background: #fff8e8;
 }
@@ -209,6 +209,30 @@
   .inbox-switcher { grid-template-columns: minmax(0, 1fr); gap: .45rem; }
   .inbox-switcher button { min-height: 52px; }
 }
+.external-term-list { display: grid; gap: 1rem; }
+.external-term-card { padding: clamp(.85rem, 3vw, 1.25rem); }
+.external-term-heading {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem;
+}
+.external-term-heading h3 { margin: 0; }
+.external-term-protocol { margin: .3rem 0 .85rem; color: var(--admin-muted); font-size: .82rem; overflow-wrap: anywhere; }
+.external-term-status {
+  border-radius: 999px; padding: .28rem .65rem; font-size: .78rem; font-weight: 850;
+  color: #704500; background: #fff0cd;
+}
+.external-term-status[data-status="aprovado"] { color: #075b35; background: #e3f1e8; }
+.external-term-status[data-status="correcao_solicitada"] { color: #7c3d0a; background: #ffe9d6; }
+.external-term-details {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: .6rem; margin: 0 0 .9rem;
+}
+.external-term-details > div { padding: .6rem .75rem; background: #f1f6f3; border-radius: 9px; min-width: 0; }
+.external-term-details dt { font-size: .73rem; font-weight: 850; color: var(--admin-muted); }
+.external-term-details dd { margin: .15rem 0 0; font-size: .9rem; font-weight: 700; overflow-wrap: anywhere; white-space: pre-line; }
+.external-term-details .external-term-wide { grid-column: 1 / -1; }
+.external-term-details .external-term-correction { background: #fff4e6; border-left: 3px solid #e7a54a; }
+.external-term-review { margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--admin-line); }
+.external-term-review h4 { margin: 0 0 .65rem; }
 .inbox-empty,.inbox-note{margin:.6rem 0;color:var(--admin-muted);font-size:.9rem}
 .inbox-empty{padding:.75rem 1rem;border:1px dashed var(--admin-line);border-radius:10px}
 .tce-request-card.tce-awaiting-correction{background:#fffcf4;border-left-color:#94701d}
