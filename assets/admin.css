@@ -156,10 +156,59 @@
 .admin-workspace .overview-intro{align-items:center;gap:.4rem;margin:0 0 .65rem}
 .admin-workspace .overview-intro h2{margin:0;font-size:clamp(1.15rem,1.8vw,1.45rem)}
 @media(min-width:601px){.dashboard-heading>div:first-child{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.75rem}}
-.inbox-switcher{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem}
-.inbox-switcher button{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem .75rem;border:1px solid var(--admin-line);border-radius:10px;background:#fff;color:var(--admin-green-dark);font:inherit;font-weight:750;cursor:pointer}
-.inbox-switcher button[aria-pressed="true"]{background:#e3f1e8;border-color:#a7c9b3}
-.inbox-switcher .list-count{min-width:1.4rem;height:1.4rem;padding:0 .3rem;font-size:.75rem}
+.inbox-switcher {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .75rem;
+  margin: 0 0 1.2rem;
+}
+.inbox-switcher button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: 64px;
+  padding: .75rem 1rem;
+  border: 2px solid var(--admin-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--admin-green-dark);
+  font: inherit;
+  font-weight: 850;
+  text-align: left;
+  cursor: pointer;
+}
+.inbox-switcher button:has(.list-count[data-has-items="true"]) {
+  border-color: #d79622;
+  background: #fff8e8;
+}
+.inbox-switcher button:hover { box-shadow: 0 4px 12px rgba(7, 61, 39, .12); }
+.inbox-switcher button[aria-pressed="true"] {
+  border-color: var(--admin-green-dark);
+  background: var(--admin-green-dark);
+  color: #fff;
+}
+.inbox-switcher .list-count {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 .45rem;
+  border-radius: 999px;
+  font-size: .95rem;
+  font-weight: 900;
+  background: #edf3ef;
+  color: #174833;
+}
+.inbox-switcher .list-count[data-has-items="true"] {
+  background: #ffc857;
+  color: #3c2c08;
+}
+@media (max-width: 620px) {
+  .inbox-switcher { grid-template-columns: minmax(0, 1fr); gap: .45rem; }
+  .inbox-switcher button { min-height: 52px; }
+}
 .inbox-empty,.inbox-note{margin:.6rem 0;color:var(--admin-muted);font-size:.9rem}
 .inbox-empty{padding:.75rem 1rem;border:1px dashed var(--admin-line);border-radius:10px}
 .tce-request-card.tce-awaiting-correction{background:#fffcf4;border-left-color:#94701d}

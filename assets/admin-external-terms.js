@@ -26,7 +26,9 @@ export async function renderExternalTerms(client, internships, agreements, refre
     message.textContent = 'Não foi possível carregar os pedidos de registro.';
     return;
   }
-  $('#external-term-count').textContent = data.filter(request => request.status === 'em_analise').length;
+  const pendingCount = data.filter(request => request.status === 'em_analise').length;
+  $('#external-term-count').textContent = pendingCount;
+  $('#external-term-count').dataset.hasItems = String(pendingCount > 0);
   if (!data.length) {
     list.textContent = 'Nenhum pedido de registro recebido.';
     return;

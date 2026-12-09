@@ -558,6 +558,7 @@ function renderTceRequests() {
   const ready = tceRequests.filter(request => !awaitingTceCorrection(request));
   const awaiting = tceRequests.filter(awaitingTceCorrection);
   $('#tce-request-count').textContent = ready.length;
+  $('#tce-request-count').dataset.hasItems = String(ready.length > 0);
   const correctionSummary = $('#tce-correction-summary');
   correctionSummary.hidden = awaiting.length === 0;
   correctionSummary.textContent = awaiting.length === 1
@@ -620,6 +621,7 @@ function renderReportSubmissions() {
     .map(group => [group.dataset.internshipId, group.open]));
   reportList.replaceChildren();
   $('#report-count').textContent = visibleReports.length;
+  $('#report-count').dataset.hasItems = String(visibleReports.length > 0);
   $('#report-empty-state').hidden = visibleReports.length > 0;
   const groups = new Map();
   for (const report of visibleReports) {
@@ -2384,7 +2386,7 @@ passwordForm.addEventListener('submit', async event => {
 });
 
 import { bindIfmsGoogleLogin } from './ifms-google-auth.js';
-import { renderExternalTerms } from './admin-external-terms.js?v=2';
+import { renderExternalTerms } from './admin-external-terms.js?v=3';
 bindIfmsGoogleLogin(googleLoginButton, loginMessage, () => supabase, '/admin.html');
 
 const substituteForm = $('#coeri-substitute-form');
