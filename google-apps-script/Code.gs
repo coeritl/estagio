@@ -18,7 +18,8 @@ function doPost(e) {
       var properties = PropertiesService.getScriptProperties();
       var key = 'SENT_' + input.notificationId;
       var previous = properties.getProperty(key);
-      if (previous) return output_({ success: true, duplicate: true, sentAt: previous });
+      var inboxAlert = notifyCoeriInbox_(input, properties, Boolean(previous));
+      if (previous) return output_({ success: true, duplicate: true, sentAt: previous, inboxAlert: inboxAlert });
 
       var model = emailModel_(input.type, input.studentName || 'estudante', input.data || {});
       model.html = sanitizeEmailHtml_(model.html);
@@ -33,12 +34,46 @@ function doPost(e) {
       GmailApp.sendEmail(input.to, input.subject || model.subject, model.plainText, mailOptions);
       var sentAt = new Date().toISOString();
       properties.setProperty(key, sentAt);
-      return output_({ success: true, sentAt: sentAt });
+      return output_({ success: true, sentAt: sentAt, inboxAlert: inboxAlert });
     } finally {
       lock.releaseLock();
     }
   } catch (error) {
     return output_({ success: false, error: String(error && error.message || error) });
+  }
+}
+
+function notifyCoeriInbox_(input, properties, receiptAlreadySent) {
+  var titles = {
+    tce_recebido: 'Nova solicitação de TCE',
+    relatorios_recebidos: 'Nova entrega de relatórios',
+    termo_externo_recebido: 'Novo pedido de registro com termo externo'
+  };
+  var title = titles[input.type];
+  if (typeof title !== 'string') return null;
+  var key = 'INBOX_ALERT_' + input.notificationId;
+  var status = properties.getProperty(key);
+  if (status === 'sent') return 'sent';
+  if (receiptAlreadySent && status !== 'pending') return null;
+  var url = 'https://coeri.tl.ifms.edu.br/admin.html';
+  var model = {
+    title: title,
+    intro: 'Há um novo item aguardando análise na Caixa de entrada da COERI.',
+    details: [],
+    steps: [],
+    link: [url, 'Abrir painel da COERI'],
+    tone: 'success'
+  };
+  try {
+    properties.setProperty(key, 'pending');
+    GmailApp.sendEmail('coeri.tl@ifms.edu.br', title + ' · Caixa de entrada',
+      model.intro + '\n\nAbra a Caixa de entrada: ' + url,
+      { htmlBody: renderEmail_(model, ''), name: 'Portal da COERI' });
+    properties.setProperty(key, 'sent');
+    return 'sent';
+  } catch (error) {
+    console.error('Falha ao notificar a Caixa de entrada da COERI', input.notificationId, String(error));
+    return 'failed';
   }
 }
 
