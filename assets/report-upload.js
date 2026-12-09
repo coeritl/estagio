@@ -1,3 +1,5 @@
+import { gateStudentForm } from './ifms-google-auth.js?v=20261209-3';
+
 const form = document.querySelector('#report-upload-form');
 const message = document.querySelector('#report-upload-message');
 const progress = document.querySelector('#report-upload-progress');
@@ -14,12 +16,11 @@ let storageClient;
 async function getStorageClient() {
   if (storageClient) return storageClient;
   const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-  storageClient = createClient(config.url, config.anonKey, { auth: { persistSession: coordinationMode, autoRefreshToken: coordinationMode } });
+  storageClient = createClient(config.url, config.anonKey, { auth: coordinationMode ? {} : { storageKey: 'coeri-student-auth' } });
   return storageClient;
 }
 
 async function authorizationToken() {
-  if (!coordinationMode) return config.anonKey;
   const client = await getStorageClient();
   const { data } = await client.auth.getSession();
   return data.session?.access_token || '';
@@ -225,4 +226,8 @@ form.addEventListener('submit', async event => {
   }
 });
 
-initializeCoordinationMode();
+if (coordinationMode) {
+  form.hidden = false;
+  initializeCoordinationMode();
+}
+else gateStudentForm(form, form.elements.email, getStorageClient, '/enviar-relatorios.html');

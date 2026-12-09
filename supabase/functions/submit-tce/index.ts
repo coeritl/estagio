@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { verifiedStudentEmail } from "../_shared/student-google.ts";
 
 const allowedOrigins = new Set([
   "https://coeritl.github.io",
@@ -135,6 +136,10 @@ export default { async fetch(request: Request) {
       return response(origin, 401, { error: "Sua sessão de coordenação expirou. Entre novamente no painel." });
     }
 
+    const googleEmail = coordinator ? null : await verifiedStudentEmail(request, supabase.auth);
+    if (!coordinator && !googleEmail) {
+      return response(origin, 401, { error: "Entre com sua conta Google @estudante.ifms.edu.br." });
+    }
     if (!coordinator) {
       if (!token) return response(origin, 400, { error: "Preencha o formulário e confirme o CAPTCHA." });
       const captchaForm = new FormData();
@@ -150,7 +155,7 @@ export default { async fetch(request: Request) {
       if (!captcha.success) return response(origin, 403, { error: "Não foi possível validar o CAPTCHA. Tente novamente." });
     }
 
-    const studentEmail = text(input.student_email, 254).toLowerCase();
+    const studentEmail = googleEmail ?? text(input.student_email, 254).toLowerCase();
     if (!/^[^@\s]+@(?:estudante\.)?ifms\.edu\.br$/.test(studentEmail)) {
       return response(origin, 400, { error: "Use seu e-mail institucional @estudante.ifms.edu.br ou @ifms.edu.br." });
     }

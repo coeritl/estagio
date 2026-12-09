@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { verifiedStudentEmail } from "../_shared/student-google.ts";
 
 const allowedOrigins = new Set([
   "https://coeri.tl.ifms.edu.br",
@@ -310,11 +311,15 @@ async function handleDirectUpload(request: Request, origin: string, body: Record
     if (coordinationSubmission && !coordinator) {
       return failure(origin, 401, "Sua sessão de coordenação expirou. Entre novamente no painel.");
     }
+    const googleEmail = coordinator ? null : await verifiedStudentEmail(request, service.auth);
+    if (!coordinator && !googleEmail) {
+      return failure(origin, 401, "Entre com sua conta Google @estudante.ifms.edu.br.");
+    }
     if (!coordinator && !await validateCaptcha(String(body.token || ""), request)) {
       console.warn("report-upload: captcha-rejected");
       return failure(origin, 403, `Não foi possível validar o CAPTCHA. Recarregue a página e tente novamente. Se o problema persistir, escreva para ${coeriEmail}.`);
     }
-    const student = normalizeStudentData(body);
+    const student = normalizeStudentData({ ...body, email: googleEmail ?? body.email });
     if (!student) return failure(origin, 400, `Confira o CPF, o e-mail institucional, o WhatsApp, a turma, o período e a carga horária informados. Se precisar de ajuda, escreva para ${coeriEmail}.`);
     const requested = Array.isArray(body.documents) ? body.documents : [];
     const documents = requested.map((item: any) => ({
@@ -338,7 +343,7 @@ async function handleDirectUpload(request: Request, origin: string, body: Record
       console.error("report-upload: internship-query-failed", error instanceof Error ? error.message : String(error));
       return failure(origin, 500, `Não foi possível consultar o cadastro agora. Tente novamente em alguns minutos ou escreva para ${coeriEmail}.`);
     }
-    const matches = lookup.matches;
+    const matches = coordinator || lookup.verified ? lookup.matches : [];
     if (!matches.length) return failure(origin, 404, `Não encontramos um estágio em andamento com este CPF e este e-mail institucional. Confira os dados informados ou escreva para ${coeriEmail} para conferir ou complementar seu cadastro.`);
     if (matches.length > 1) return failure(origin, 409, `Há mais de um estágio em andamento vinculado a este CPF. Entre em contato com a COERI pelo e-mail ${coeriEmail} para identificar o cadastro correto.`);
     if (coordinator && !coordinator.courses.includes(courseKey(matches[0].course))) {
@@ -414,6 +419,13 @@ Deno.serve(async request => {
 
   const storedPaths: string[] = [];
   try {
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      { auth: { persistSession: false } }
+    );
+    const email = await verifiedStudentEmail(request, supabase.auth);
+    if (!email) return failure(origin, 401, "Entre com sua conta Google @estudante.ifms.edu.br.");
     const form = await request.formData();
     const token = String(form.get("token") || "");
     const captchaForm = new FormData();
@@ -432,7 +444,6 @@ Deno.serve(async request => {
     }
 
     const cpf = String(form.get("cpf") || "").replace(/\D/g, "");
-    const email = String(form.get("email") || "").trim().toLowerCase();
     const whatsappDigits = String(form.get("whatsapp") || "").replace(/\D/g, "").slice(0, 11);
     const whatsapp = whatsappDigits.length === 11
       ? `(${whatsappDigits.slice(0, 2)}) ${whatsappDigits.slice(2, 7)}-${whatsappDigits.slice(7)}`
@@ -465,11 +476,6 @@ Deno.serve(async request => {
       return failure(origin, 413, "Os arquivos somam mais de 15 MB. Envie os documentos em etapas separadas.");
     }
 
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-      { auth: { persistSession: false } }
-    );
     let lookup;
     try {
       lookup = await findInternship(supabase, cpf, email);
@@ -477,7 +483,7 @@ Deno.serve(async request => {
       console.error("report-upload: internship-query-failed", error instanceof Error ? error.message : String(error));
       return failure(origin, 500, `Não foi possível consultar o cadastro agora. Tente novamente em alguns minutos ou escreva para ${coeriEmail}.`);
     }
-    const identified = lookup.matches;
+    const identified = lookup.verified ? lookup.matches : [];
     if (!identified.length) {
       console.warn("report-upload: no-matching-active-internship");
       return failure(origin, 404, `Não encontramos um estágio em andamento com este CPF e este e-mail institucional. Confira os dados informados ou escreva para ${coeriEmail} para conferir ou complementar seu cadastro.`);
@@ -485,12 +491,6 @@ Deno.serve(async request => {
     if (identified.length > 1) {
       console.warn("report-upload: duplicate-matching-active-internship");
       return failure(origin, 409, `Há mais de um estágio em andamento vinculado a este CPF. Entre em contato com a COERI pelo e-mail ${coeriEmail} para identificar o cadastro correto.`);
-    }
-    if (!lookup.verified) {
-      const { error: backfillError } = await supabase.from("internships")
-        .update({ student_email: email })
-        .eq("id", identified[0].id);
-      if (backfillError) console.error("report-upload: email-backfill-failed", backfillError.message);
     }
 
     const submissionCode = crypto.randomUUID();

@@ -1,3 +1,5 @@
+import { gateStudentForm } from './ifms-google-auth.js?v=20261209-3';
+
 const $ = (selector, root = document) => root.querySelector(selector);
 const form = $('#tce-form');
 const config = window.SUPABASE_CONFIG || {};
@@ -19,7 +21,9 @@ let selectedAgreement = null;
 function getSupabase() {
   if (!supabasePromise) {
     supabasePromise = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')
-      .then(({ createClient }) => createClient(config.url, config.anonKey, { auth: { persistSession: coordinationMode, autoRefreshToken: coordinationMode } }));
+      .then(({ createClient }) => createClient(config.url, config.anonKey, {
+        auth: coordinationMode ? {} : { storageKey: 'coeri-student-auth' }
+      }));
   }
   return supabasePromise;
 }
@@ -295,6 +299,7 @@ function validateDocuments() {
 async function initializeForm() {
   if ((!config.turnstileSiteKey && !previewMode && !coordinationMode) || !config.url || !config.anonKey) return;
   $('#legacy-forms').hidden = true;
+  if (!coordinationMode && !previewMode && !await gateStudentForm(form, form.elements.student_email, getSupabase, '/formulario-tce.html')) return;
   form.hidden = false;
   if (coordinationMode) {
     const supabase = await getSupabase();
