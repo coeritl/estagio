@@ -249,6 +249,7 @@ async function loadRecords() {
   renderAdvisors();
   renderEmailNotifications();
   renderOverview();
+  await renderExternalTerms(supabase, records, agreements, loadRecords);
 }
 
 const notificationTypeLabels = {
@@ -262,7 +263,8 @@ const notificationTypeLabels = {
   relatorios_recebidos: 'Documentação recebida',
   relatorio_correcao: 'Correção de documento solicitada',
   atraso_longo: 'Cobrança individual por atraso superior a um ano',
-  convenio_renovacao: 'Proposta manual de renovação de convênio'
+  convenio_renovacao: 'Proposta manual de renovação de convênio',
+  termo_externo_revisado: 'Análise de registro com termo externo'
 };
 
 function hasIncompleteContact(record) {
@@ -893,6 +895,7 @@ function renderCard(record, target) {
   const suspended = record.status === 'suspenso';
   card.classList.add(suspended ? 'status-suspended' : academicFinalized ? 'status-academic-finalized' : `status-${state}`);
   $('.status-pill', card).textContent = suspended ? 'Retirado do acompanhamento' : record.status === 'concluido' ? 'Concluído' : academicFinalized ? 'Finalizado no Sistema Acadêmico — revisar encerramento' : state === 'due' ? 'Prazo atingido' : state === 'soon' ? 'Prazo próximo' : 'Em andamento';
+  if (record.external_term_registered) $('.status-pill', card).append(' · Termo externo');
   const incompleteBadge = $('.incomplete-badge', card);
   if (record.status === 'em_andamento' && hasIncompleteContact(record)) {
     const missing = [!record.student_cpf && 'CPF', !record.student_email && 'e-mail', !record.student_sex && 'sexo'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' e $1');
@@ -2381,6 +2384,7 @@ passwordForm.addEventListener('submit', async event => {
 });
 
 import { bindIfmsGoogleLogin } from './ifms-google-auth.js';
+import { renderExternalTerms } from './admin-external-terms.js?v=1';
 bindIfmsGoogleLogin(googleLoginButton, loginMessage, () => supabase, '/admin.html');
 
 const substituteForm = $('#coeri-substitute-form');

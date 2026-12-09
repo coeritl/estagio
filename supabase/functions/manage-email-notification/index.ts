@@ -54,10 +54,10 @@ async function dispatch(service: any, notification: any) {
     return { sent: false, error };
   }
   try {
-    if (notification.event_type === "convenio_renovacao") {
+    if (["convenio_renovacao", "termo_externo_revisado"].includes(notification.event_type)) {
       const probe = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ secret, action: "capabilities" }) });
       const capabilities = await probe.json().catch(() => ({}));
-      if (!probe.ok || !capabilities.types?.includes("convenio_renovacao")) throw new Error("Atualize a implantação do Google Apps Script para habilitar propostas de renovação. Nenhum e-mail foi enviado.");
+      if (!probe.ok || !capabilities.types?.includes(notification.event_type)) throw new Error("A implantação do Google Apps Script ainda não oferece este tipo de aviso.");
     }
     const response = await fetch(url, {
       method: "POST",

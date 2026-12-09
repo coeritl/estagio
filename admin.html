@@ -131,7 +131,14 @@
         <nav class="inbox-switcher" aria-label="Filas da caixa de entrada">
           <button type="button" data-inbox-view="requests-view" aria-controls="requests-view" aria-pressed="true">Solicitações de TCE <span class="list-count" id="tce-request-count">0</span></button>
           <button type="button" data-inbox-view="reports-view" aria-controls="reports-view" aria-pressed="false">Relatórios <span class="list-count" id="report-count">0</span></button>
+          <button type="button" data-inbox-view="external-terms-view" aria-controls="external-terms-view" aria-pressed="false">Termos externos <span class="list-count" id="external-term-count">0</span></button>
         </nav>
+        <section id="external-terms-view" aria-label="Termos externos" hidden>
+          <h2>Registro de estágio com termo externo</h2>
+          <p>Confira o PDF e os dados antes de liberar o acompanhamento.</p>
+          <p id="external-admin-message" role="status"></p>
+          <div id="external-admin-list"></div>
+        </section>
         <section id="requests-view" aria-label="Solicitações de TCE">
           <p class="inbox-note" id="tce-correction-summary" hidden></p>
           <section class="tce-request-list" id="tce-request-list" aria-live="polite"></section>
@@ -406,6 +413,6 @@
       <div class="dialog-actions"><button class="admin-button primary" type="submit">Baixar Excel (.xlsx)</button></div>
     </form>
   </dialog>
-  <script type="module" src="assets/admin.js?v=20261209-2"></script>
+  <script type="module" src="assets/admin.js?v=20261209-3"></script>
 </body>
 </html>
