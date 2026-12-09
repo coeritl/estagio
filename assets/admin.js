@@ -264,7 +264,8 @@ const notificationTypeLabels = {
   relatorio_correcao: 'Correção de documento solicitada',
   atraso_longo: 'Cobrança individual por atraso superior a um ano',
   convenio_renovacao: 'Proposta manual de renovação de convênio',
-  termo_externo_revisado: 'Análise de registro com termo externo'
+  termo_externo_revisado: 'Análise de registro com termo externo',
+  termo_externo_recebido: 'Recebimento de termo externo'
 };
 
 function hasIncompleteContact(record) {

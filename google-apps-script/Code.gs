@@ -8,7 +8,7 @@ function doPost(e) {
     var input = JSON.parse(e.postData.contents || '{}');
     var expected = PropertiesService.getScriptProperties().getProperty('WEBHOOK_SECRET');
     if (!expected || input.secret !== expected) return output_({ success: false, error: 'Não autorizado.' });
-    if (input.action === 'capabilities') return output_({ success: true, types: ['convenio_renovacao', 'termo_externo_revisado'], actions: ['archive_internship_report'] });
+    if (input.action === 'capabilities') return output_({ success: true, types: ['convenio_renovacao', 'termo_externo_revisado', 'termo_externo_recebido'], actions: ['archive_internship_report'] });
     if (input.action === 'archive_internship_report') return output_(archiveInternshipReport_(input));
     if (!input.notificationId || !input.to || !input.type) return output_({ success: false, error: 'Dados incompletos.' });
 
@@ -264,6 +264,13 @@ function emailModel_(type, studentName, data) {
     case 'estagio_concluido':
       model.title = 'Estágio registrado e finalizado';
       model.intro = 'A COERI concluiu o encerramento do seu estágio no sistema. Guarde uma cópia dos documentos assinados.';
+      break;
+    case 'termo_externo_recebido':
+      model.title = 'Pedido de registro de estágio recebido';
+      model.intro = 'A COERI recebeu seu termo externo. O pedido aguarda análise.';
+      model.details = [protocol];
+      model.steps = ['Acompanhe o pedido com sua conta institucional. A COERI avisará quando a análise for concluída ou se precisar de ajustes.'];
+      model.link = [base + 'registrar-estagio-externo.html', 'Acompanhar pedido'];
       break;
     case 'termo_externo_revisado':
       model.title = correction ? 'O registro do estágio precisa de correção' : 'Seu estágio foi registrado';

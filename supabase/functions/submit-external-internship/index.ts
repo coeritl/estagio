@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { verifiedStudentEmail } from "../_shared/student-google.ts";
+import { dispatch } from "../_shared/dispatch-email.ts";
 
 const origin = "https://coeri.tl.ifms.edu.br";
 const bucket = "external-internship-terms";
@@ -87,7 +88,7 @@ Deno.serve(async request => {
     const write = correctionId
       ? table.update(payload).eq("id", correctionId).eq("student_email", email).eq("status", "correcao_solicitada")
       : table.insert(payload);
-    const { data, error } = await write.select("protocol").maybeSingle();
+    const { data, error } = await write.select("id,protocol").maybeSingle();
     if (error || !data) {
       await service.storage.from(bucket).remove([path]);
       if (error?.code === "23505") return reply(409, { error: "Já existe um pedido em análise para este estágio." });
@@ -95,6 +96,11 @@ Deno.serve(async request => {
       return reply(409, { error: "O pedido já foi atualizado. Confira seus protocolos." });
     }
     if (previousPath) await service.storage.from(bucket).remove([previousPath]);
+    if (!correctionId) {
+      const { data: receipt } = await service.from("email_notifications").select("*")
+        .eq("event_type", "termo_externo_recebido").eq("reference_key", data.id).maybeSingle();
+      if (receipt && receipt.status !== "enviado") await dispatch(service, receipt);
+    }
     return reply(200, { protocol: data.protocol });
   } catch {
     return reply(500, { error: "Não foi possível concluir a operação. Tente novamente ou escreva para coeri.tl@ifms.edu.br." });
