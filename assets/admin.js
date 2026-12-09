@@ -2384,7 +2384,7 @@ passwordForm.addEventListener('submit', async event => {
 });
 
 import { bindIfmsGoogleLogin } from './ifms-google-auth.js';
-import { renderExternalTerms } from './admin-external-terms.js?v=1';
+import { renderExternalTerms } from './admin-external-terms.js?v=2';
 bindIfmsGoogleLogin(googleLoginButton, loginMessage, () => supabase, '/admin.html');
 
 const substituteForm = $('#coeri-substitute-form');

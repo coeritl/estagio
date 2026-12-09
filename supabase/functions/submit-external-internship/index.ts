@@ -43,6 +43,7 @@ Deno.serve(async request => {
     if (!["none", "CIEE", "IEL", "other"].includes(agencyKind) || (agencyKind === "other" && !agencyOther)) {
       return reply(400, { error: "Selecione a agência integradora e informe o nome se escolher Outra." });
     }
+    const hours = clean(form.get("total_hours"), 20);
     const values = {
       student_email: email,
       student_name: clean(form.get("student_name")),
@@ -52,15 +53,21 @@ Deno.serve(async request => {
       agency_name: agencyKind === "none" ? null : agencyKind === "other" ? agencyOther : agencyKind,
       term_number: clean(form.get("term_number"), 100) || null,
       advisor_name: clean(form.get("advisor_name")) || null,
+      supervisor_name: clean(form.get("supervisor_name")),
+      supervisor_email: clean(form.get("supervisor_email"), 254).toLowerCase(),
+      supervisor_qualification: clean(form.get("supervisor_qualification"), 1000),
       internship_type: clean(form.get("internship_type")),
       start_date: clean(form.get("start_date"), 10),
       end_date: clean(form.get("end_date"), 10),
-      total_hours: Number(form.get("total_hours"))
+      total_hours: hours ? Number(hours) : null
     };
+    if (!values.supervisor_name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(values.supervisor_email) || !values.supervisor_qualification) {
+      return reply(400, { error: "Informe o nome completo, o e-mail e a formação ou experiência do supervisor." });
+    }
     if (!values.student_name || !/^\d{11}$/.test(values.student_cpf) || !values.course || !values.company_name ||
       !["Obrigatório", "Não obrigatório"].includes(values.internship_type) ||
       !validDate(values.start_date) || !validDate(values.end_date) || values.end_date < values.start_date ||
-      !Number.isInteger(values.total_hours) || values.total_hours < 1 || values.total_hours > 10000) {
+      (values.total_hours !== null && (!Number.isInteger(values.total_hours) || values.total_hours < 1 || values.total_hours > 10000))) {
       return reply(400, { error: "Confira os dados do estudante, da concedente e do período de estágio." });
     }
     const correctionId = clean(form.get("correction_id"), 36);

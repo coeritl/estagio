@@ -44,8 +44,11 @@
           <label class="field conditional" id="external-other-agency" hidden>Qual agência integradora?<input name="agency_other" maxlength="180" disabled></label>
           <label class="field">Número do termo (opcional)<input name="term_number" maxlength="100"></label>
           <label class="field">Professor orientador (opcional)<input name="advisor_name" maxlength="180"></label>
+          <label class="field">Nome completo do supervisor<input name="supervisor_name" required maxlength="180"></label>
+          <label class="field">E-mail do supervisor<input name="supervisor_email" type="email" required maxlength="254"></label>
+          <label class="field full">Formação ou experiência do supervisor<textarea name="supervisor_qualification" required maxlength="1000" rows="3"></textarea></label>
           <label class="field">Modalidade<select name="internship_type" required><option value="">Selecione</option><option>Obrigatório</option><option>Não obrigatório</option></select></label>
-          <label class="field">Carga horária total<input name="total_hours" type="number" min="1" max="10000" required></label>
+          <label class="field">Carga horária total (opcional)<input name="total_hours" type="number" min="1" max="10000"></label>
           <label class="field">Data de início<input name="start_date" type="date" required></label>
           <label class="field">Previsão de término<input name="end_date" type="date" required></label>
           <label class="field full">Termo assinado (PDF de até 5 MB)<input name="term_pdf" type="file" accept="application/pdf,.pdf" required></label>

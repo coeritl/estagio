@@ -43,6 +43,8 @@ export async function renderExternalTerms(client, internships, agreements, refre
       ['CPF', request.student_cpf], ['E-mail', request.student_email], ['Curso', request.course],
       ['Empresa', request.company_name], ['Agência', request.agency_name],
       ['Número do termo', request.term_number], ['Orientador', request.advisor_name],
+      ['Supervisor', request.supervisor_name], ['E-mail do supervisor', request.supervisor_email],
+      ['Formação ou experiência do supervisor', request.supervisor_qualification],
       ['Modalidade', request.internship_type], ['Início', request.start_date],
       ['Término', request.end_date], ['Carga horária', request.total_hours], ['Correção', request.review_note]
     ]) {
