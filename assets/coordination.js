@@ -304,6 +304,9 @@ $('#coordination-password-form').addEventListener('submit', async event => {
   message.textContent = '';
 });
 
+import { bindIfmsGoogleLogin } from './ifms-google-auth.js';
+bindIfmsGoogleLogin($('#coordination-google-login'), $('#coordination-login-message'), () => supabase, '/coordenacao.html');
+
 async function initialize() {
   $('#coordination-date').textContent = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'full' }).format(new Date());
   const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');

@@ -190,6 +190,7 @@ function setView(authenticated, email = '') {
 }
 
 async function showAuthenticatedSession(session) {
+  $('#coeri-substitute-section').hidden = true;
   if (!session) { setView(false); return; }
   const { data: isAdmin, error: roleError } = await supabase.rpc('is_coeri_admin');
   if (roleError || !isAdmin) {
@@ -199,6 +200,11 @@ async function showAuthenticatedSession(session) {
     return;
   }
   setView(true, session.user.email || '');
+  const { data: isOwner } = await supabase.rpc('is_coeri_owner');
+  if (isOwner) {
+    $('#coeri-substitute-section').hidden = false;
+    await loadCoeriSubstitutes();
+  }
   dashboardMessage.hidden = true;
   dashboardMessage.textContent = '';
   try {
@@ -2380,6 +2386,58 @@ passwordForm.addEventListener('submit', async event => {
   history.replaceState(null, '', `${location.pathname}${location.search}`);
   passwordDialog.close();
   message.textContent = '';
+});
+
+import { bindIfmsGoogleLogin } from './ifms-google-auth.js';
+bindIfmsGoogleLogin($('#admin-google-login'), loginMessage, () => supabase, '/admin.html');
+
+const substituteForm = $('#coeri-substitute-form');
+const substituteMessage = $('#coeri-substitute-message');
+async function loadCoeriSubstitutes() {
+  const { data, error } = await supabase.rpc('list_coeri_substitutes');
+  if (error) {
+    substituteMessage.textContent = 'Não foi possível carregar os perfis.';
+    return false;
+  }
+  const items = data.map(profile => {
+    const item = document.createElement('li');
+    item.textContent = `${profile.full_name} · ${profile.email} · ${profile.is_active ? 'Ativo' : 'Inativo'} `;
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'icon-button';
+    edit.textContent = 'Editar';
+    edit.addEventListener('click', () => {
+      substituteForm.elements.fullName.value = profile.full_name;
+      substituteForm.elements.email.value = profile.email;
+      substituteForm.elements.active.value = String(profile.is_active);
+      substituteForm.elements.fullName.focus();
+    });
+    item.append(edit);
+    return item;
+  });
+  $('#coeri-substitute-list').replaceChildren(...items);
+  return true;
+}
+
+substituteForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = $('button[type="submit"]', substituteForm);
+  button.disabled = true;
+  substituteMessage.textContent = 'Salvando perfil…';
+  try {
+    const { error } = await supabase.rpc('save_coeri_substitute', {
+      p_email: substituteForm.elements.email.value,
+      p_full_name: substituteForm.elements.fullName.value,
+      p_active: substituteForm.elements.active.value === 'true'
+    });
+    if (error) throw error;
+    substituteForm.reset();
+    if (await loadCoeriSubstitutes()) substituteMessage.textContent = 'Perfil salvo.';
+  } catch (error) {
+    substituteMessage.textContent = error.message || 'Não foi possível salvar o perfil.';
+  } finally {
+    button.disabled = false;
+  }
 });
 
 async function initialize() {

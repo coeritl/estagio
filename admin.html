@@ -19,6 +19,7 @@
         <p>Acesse com a conta administrativa autorizada.</p>
         <div class="setup-notice" id="setup-notice" hidden><strong>Conexão pendente</strong><span>Informe os dados do novo projeto Supabase no arquivo de configuração para ativar o painel.</span></div>
         <form id="login-form" class="admin-form">
+          <button id="admin-google-login" class="admin-button primary" type="button">Entrar com Google institucional</button>
           <label>E-mail institucional<input id="login-email" type="email" autocomplete="username" required placeholder="coeri.tl@ifms.edu.br"></label>
           <label>Senha<input id="login-password" type="password" autocomplete="current-password" required minlength="6"></label>
           <button class="admin-button primary" type="submit">Entrar no painel</button>
@@ -161,7 +162,21 @@
           <div class="records-tools"><button class="admin-button ghost" id="import-academic-button" type="button">Importar estágios</button><button class="admin-button ghost" id="import-students-button" type="button">Complementar estudantes</button><button class="admin-button ghost" id="import-agreements-button" type="button">Importar convênios</button><button class="admin-button ghost" id="export-ifms-button" type="button">Exportar seguro IFMS</button><button class="admin-button ghost" id="export-internship-type-year-button" type="button">Relatório: modalidade por ano</button></div>
         </section>
         <section id="coordination-users-view" class="coordination-users-admin" hidden>
-          <div class="requests-intro advisor-heading"><div><span class="admin-kicker">Acesso institucional</span><h2>Usuários das coordenações</h2><p>Crie contas com senha temporária e defina quais cursos cada coordenação poderá acompanhar.</p></div><button class="admin-button primary" id="new-coordination-user" type="button">+ Novo usuário</button></div>
+          <section id="coeri-substitute-section" class="admin-panel" hidden>
+            <h2>Perfis COERI substituto</h2>
+            <p>Os perfis ativos acessam o painel da COERI pela conta Google institucional cadastrada.</p>
+            <form id="coeri-substitute-form">
+              <div class="admin-form-grid">
+                <label>Nome completo<input name="fullName" required minlength="3" maxlength="180" autocomplete="name"></label>
+                <label>E-mail institucional<input name="email" required type="email" maxlength="254" pattern="[^@]+@ifms[.]edu[.]br" autocomplete="off"></label>
+                <label>Acesso<select name="active"><option value="true">Ativo</option><option value="false">Inativo</option></select></label>
+              </div>
+              <div class="dialog-actions"><button type="submit" class="admin-button primary">Salvar perfil</button></div>
+            </form>
+            <p id="coeri-substitute-message" class="form-message" role="status"></p>
+            <ul id="coeri-substitute-list"></ul>
+          </section>
+          <div class="requests-intro advisor-heading"><div><span class="admin-kicker">Acesso institucional</span><h2>Usuários das coordenações</h2><p>Defina quais cursos cada conta institucional poderá acompanhar.</p></div><button class="admin-button primary" id="new-coordination-user" type="button">+ Novo usuário</button></div>
           <p class="form-message coordination-users-message" id="coordination-users-message" role="status"></p>
           <section class="coordination-user-list" id="coordination-user-list" aria-live="polite"></section>
           <div class="empty-state" id="coordination-users-empty" hidden><div data-icon="lock" aria-hidden="true"></div><h2>Nenhum acesso cadastrado</h2><p>Use “Novo usuário” para criar o primeiro acesso.</p></div>
@@ -386,6 +401,6 @@
       <div class="dialog-actions"><button class="admin-button primary" type="submit">Baixar Excel (.xlsx)</button></div>
     </form>
   </dialog>
-  <script type="module" src="assets/admin.js?v=20261207-3"></script>
+  <script type="module" src="assets/admin.js?v=20261209-1"></script>
 </body>
 </html>

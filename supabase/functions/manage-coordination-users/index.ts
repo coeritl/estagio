@@ -15,7 +15,11 @@ Deno.serve(async request => {
   const service = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const { data: authData, error: authError } = await service.auth.getUser(token);
   if (authError || !authData.user) return json(401, { error: "Sessão inválida." });
-  const { data: admin } = await service.from("admin_users").select("user_id").eq("user_id", authData.user.id).maybeSingle();
+  const caller = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+    auth: { persistSession: false }
+  });
+  const { data: admin } = await caller.rpc("is_coeri_admin");
   if (!admin) return json(403, { error: "Acesso restrito à COERI." });
 
   try {
